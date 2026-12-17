@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Edit(.env)",
+      "Write(.env)",
+      "Bash(git push --force*)",
+      "Bash(git push -f *)",
+      "Bash(rm -rf*)"
+    ],
+    "ask": [
+      "Edit(migrations/*)",
+      "Write(migrations/*)",
+      "Edit(go.mod)",
+      "Edit(package.json)",
+      "Edit(pyproject.toml)",
+      "Edit(Cargo.toml)",
+      "Bash(docker compose down -v*)",
+      "Bash(git reset --hard*)"
+    ]
+  }
+}
