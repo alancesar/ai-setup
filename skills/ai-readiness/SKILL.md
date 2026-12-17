@@ -146,9 +146,10 @@ protected paths) with the user when making broad changes.
   - **`designer`** (`.agents/agents/designer.md`, `model: inherit`, read-only on
     repo files, symlinked in `.claude/agents/designer.md`) using
     [resources/designer-agent-template.md](./resources/designer-agent-template.md)
-    — for UI repositories designed in Paper. Gates visual changes before and
-    after implementation; record `Paper file: <name>` in root `AGENTS.md` so it
-    resolves the right Paper project automatically.
+    — for UI repositories designed in Paper or Figma. Gates visual changes
+    before and after implementation; record `Paper file: <name>` or
+    `Figma file: <URL>` in root `AGENTS.md` so it resolves the right design
+    project automatically.
   - **`editor`** (`.agents/agents/editor.md`, `model: inherit`, explicit
     invocation only, symlinked in `.claude/agents/editor.md`) using
     [resources/editor-agent-template.md](./resources/editor-agent-template.md)

@@ -58,8 +58,8 @@
   reviews Cleanup-undo diffs against contracts, edge cases, test integrity, and
   `docs/decisions.md`.
 - **Optional subagents (keep only what is installed).** `@explorer` for fast
-  read-only search (`<= 200`-word summaries); `@designer` for Paper-backed UI
-  gates (`Paper file: <Paper project name>`); `@editor` (explicit invocation
-  only) for auditing comments and Markdown against code.
+  read-only search (`<= 200`-word summaries); `@designer` for Paper/Figma UI
+  gates (`Paper file: <name>` or `Figma file: <URL>`); `@editor` (explicit
+  invocation only) for auditing comments and Markdown against code.
 - **Commits & PRs.** Conventional commits (`feat:`, `fix:`, `refactor:`, `docs:`)
   explaining *why* in the body; keep commits narrow.

@@ -22,7 +22,7 @@ infrastructure in the layer that owns it:
 | Agent claimed "fixed" without reproducing the bug | Require failing-test-first + unified `check` command in CI | **Loop (sensor)** |
 | Agent looped 5+ times on the same error | Enforce stall exit (same error twice → stop & escalate) and 3-attempt cap | **Loop (exits)** |
 | Agent missed edge cases or weakened tests in shared/auth code | Gate Cleanup-undo changes with read-only `.agents/agents/reviewer.md` | **Graph (L2 judge)** |
-| UI code drifted from Paper specs or bypassed design tokens | Add opt-in `.agents/agents/designer.md` + `Paper file: <name>` in `AGENTS.md` | **Graph (design gate)** |
+| UI code drifted from Paper/Figma specs or bypassed design tokens | Add opt-in `.agents/agents/designer.md` + `Paper file: <name>` or `Figma file: <URL>` in `AGENTS.md` | **Graph (design gate)** |
 | Doc comments or Markdown docs contradicted actual code behavior | Add opt-in explicit-invocation `.agents/agents/editor.md` (`@editor`) | **Graph (doc audit)** |
 | Trivial doc fix and risky migration had the same review path | Apply Undo-Price Gate tiers (One-click / Cleanup / No undo) | **Graph (gates)** |
 
