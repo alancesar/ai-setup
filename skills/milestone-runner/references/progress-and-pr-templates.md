@@ -11,8 +11,8 @@ Before creating `PROGRESS.md`, verify it is ignored by git (`git check-ignore -q
 ```markdown
 # <Target Title> — Execution Progress
 
-- **Mode**: `milestone` | `label` | `issues` | `range`
-- **Selector**: `<URL / --label ... / #2,#3,#5 / #2..#5>`
+- **Mode**: `milestone` | `label` | `issues` | `range` | `file`
+- **Selector**: `<URL / --label ... / #2,#3,#5 / #2..#5 / TODO.md[#Section]>`
 - **Base branch**: `<main>`
 
 ## Approved Upfront Decisions
@@ -23,9 +23,9 @@ Before creating `PROGRESS.md`, verify it is ignored by git (`git check-ignore -q
 
 ## Execution Log
 
-| # | Issue | Status | Branch | PR | Notes |
+| # | Item | Status | Branch | PR | Notes |
 |---:|---|---|---|---|---|
-| 1 | #73 | `done` | `docs/...` | [#111](url) | Merged on `main` |
+| 1 | #73 (or `TODO.md:12`) | `done` | `docs/...` | [#111](url) | Merged on `main` |
 | 2 | #74 | `pr_open` | `refactor/...` | [#112](url) | Checks green + Reviewer PASS; waiting merge |
 | 3 | #75 | `in_progress` | `feat/...` | — | Running implementer subagent |
 | 4 | #80 | `checkpoint` | — | — | Go/No-Go after #79 |
@@ -52,11 +52,12 @@ Valid statuses: `pending`, `contract`, `in_progress`, `review`, `pr_open`, `done
 
 ## 2. Pull Request Body Template
 
-Use `Closes #<N>` for single-PR issues (and the final PR of a sliced issue).
+Use `Closes #<N>` for single-PR GitHub issues (and the final PR of a sliced issue).
 Use `Part of #<N>` for intermediate sub-PRs of a sliced issue.
+In Markdown-file mode (no backing GitHub issue), replace that line with `Source: <path>:<line> — <item title>` (or `Part of <path>:<line> — <item title>` for sliced PRs).
 
 ```markdown
-Closes #<N>
+Closes #<N>   # or: Source: <path>:<line> — <item title>
 
 ## Summary
 - <concise bullet of what changed and why>

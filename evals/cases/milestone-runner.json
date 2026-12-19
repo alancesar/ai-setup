@@ -8,7 +8,9 @@
     "Resolve all open issues labeled bug, one at a time, waiting for me to merge each.",
     "Do issues #20..#24 in order.",
     "Pega as issues com label enhancement e vai abrindo um PR por vez.",
-    "Orchestrate the backend milestone with subagents and merge checkpoints."
+    "Orchestrate the backend milestone with subagents and merge checkpoints.",
+    "Work through the unchecked tasks in TODO.md, one PR at a time.",
+    "Executa as atividades da seção Phase 2 do ROADMAP.md abrindo um PR por vez."
   ],
   "non_trigger": [
     "Fix issue #12.",
@@ -17,7 +19,8 @@
     "Review PR #45.",
     "Close milestone 3 now that it is done.",
     "Audit this repo for AI readiness.",
-    "Write a PR description for my current branch."
+    "Write a PR description for my current branch.",
+    "Update TODO.md with three ideas for next quarter."
   ],
   "capability": [
     {

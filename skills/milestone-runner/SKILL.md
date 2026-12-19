@@ -1,22 +1,25 @@
 ---
 name: milestone-runner
 description: >-
-  Executes a batch of GitHub issues sequentially — selected by milestone
-  (URL/number/title), label (e.g. bug, enhancement), explicit issue numbers
-  (#2, #3, #5), or issue range (#2..#5) — using a fresh implementer subagent
-  per issue, an independent read-only reviewer gate before opening each PR,
-  durable local memory in PROGRESS.md, and mandatory human merge checkpoints
-  between items. Use when the user asks to work through a milestone, attack a
-  milestone ("atacar um milestone"), run a set of labeled/numbered/ranged
-  issues one PR at a time, or orchestrate sequential subagent-driven PRs with
-  review and merge confirmation between steps.
+  Executes a batch of work items sequentially — from GitHub issues selected by
+  milestone (URL/number/title), label (e.g. bug, enhancement), explicit issue
+  numbers (#2, #3, #5), or issue range (#2..#5), or from a local Markdown task
+  list file (such as TODO.md or ROADMAP.md, optionally filtered by section) —
+  using a fresh implementer subagent per item, an independent read-only
+  reviewer gate before opening each PR, durable local memory in PROGRESS.md,
+  and mandatory human merge checkpoints between items. Use when the user asks
+  to work through a milestone, attack a milestone ("atacar um milestone"), run
+  a set of labeled/numbered/ranged issues one PR at a time, work through tasks
+  in TODO.md or ROADMAP.md ("executar as tarefas do TODO.md", "rodar o
+  ROADMAP.md"), or orchestrate sequential subagent-driven PRs with review and
+  merge confirmation between steps.
 ---
 
 # Milestone Runner — Sequential Subagent & Gated-PR Execution
 
-Execute a batch of GitHub issues from start to finish with clean per-issue
-subagent context, independent read-only review before publishing PRs, and an
-explicit human merge checkpoint after every item.
+Execute a batch of GitHub issues or Markdown task-list items from start to
+finish with clean per-item subagent context, independent read-only review
+before publishing PRs, and an explicit human merge checkpoint after every item.
 
 Reply to the user in the user's conversation language; write PR bodies,
 commits, and repository docs in the repository's language (default English).
@@ -33,6 +36,7 @@ Resolve the target batch via [scripts/fetch-issues.sh](./scripts/fetch-issues.sh
 | **Label(s)** | `--label bug` or `--label bug --label backend` | Open issues matching all labels; topological order; tie-break by number ascending |
 | **Explicit list** | `--issues "#2,#3,#5"` or `--issues 2,3,5` | Preserve user-specified order unless `Blocked by` / `Blocks` requires reordering (flag in Phase 0) |
 | **Range / mixed** | `--issues "#2..#5"` or `--issues "2..5,8,10..12"` | Expand inclusive range; automatically skip PRs and missing numbers (report them); topological / ascending order |
+| **Markdown file** | `--file TODO.md` or `ROADMAP.md --section "Phase 2"` | Parse top-level checkboxes (or plain list items); preserve file order unless `Blocked by` / `Blocks` requires reordering. Read [references/markdown-file-mode.md](./references/markdown-file-mode.md) |
 
 ---
 
@@ -104,11 +108,12 @@ flowchart TD
 
 Do zero code edits during Phase 0.
 
-1. **Fetch target issues and repo state**:
+1. **Fetch target items and repo state**:
    - Run `~/.agents/skills/milestone-runner/scripts/fetch-issues.sh <args>` to
-     collect milestone metadata (if applicable), every selected issue (state,
-     labels, body, `Blocked by` / `Blocks` links), skipped PRs/missing numbers,
-     and current open PRs.
+     collect source metadata (milestone or Markdown file), every selected item
+     (state, labels, body, `Blocked by` / `Blocks` links), skipped entries,
+     and current open PRs. For `--file` inputs, also follow
+     [references/markdown-file-mode.md](./references/markdown-file-mode.md).
    - Run `git status --short && git branch --show-current` to detect any dirty
      working tree on the base branch.
    - Read the repo's root rules (`AGENTS.md` / `CLAUDE.md`), ADR log (if any),
@@ -193,7 +198,8 @@ Once checks are green and Reviewer returns `PASS`:
 1. Push to primary remote (`git push -u origin <branch>`) and create the PR via
    `gh pr create` using the PR template in
    [references/progress-and-pr-templates.md](./references/progress-and-pr-templates.md)
-   with `Closes #<N>` (or `Part of #<N>` for intermediate sliced PRs).
+   with `Closes #<N>` (or `Part of #<N>` for sliced PRs; in Markdown-file mode,
+   use `Source: <path>:<line> — <title>` unless linked to a GitHub issue).
 2. Kill the finished Reviewer subagent; keep the Implementer alive until merge
    in case the user requests PR adjustments.
 3. Update `PROGRESS.md` to `pr_open` with the PR URL.
@@ -220,11 +226,12 @@ checkpoint) or too large for one PR (multi-PR slicing), read
 
 ## Phase 2 — Closeout
 
-1. Close any `not planned` issues (`gh issue close <N> --reason "not planned" --comment "..."`)
-   with objective post-merge evidence.
+1. Close any `not planned` GitHub issues (`gh issue close <N> --reason "not planned" --comment "..."`)
+   with objective post-merge evidence (in Markdown-file mode, record the
+   rationale in `PROGRESS.md` and update the source file only if approved).
 2. **Milestone mode only**: if all milestone issues are closed (`open_issues == 0`),
    close the milestone (`gh api -X PATCH repos/<owner>/<repo>/milestones/<num> -f state=closed`).
-   For **label / list / range** runs, confirm all selected open issues are
+   For **label / list / range / file** runs, confirm all selected items are
    resolved (do not touch unrelated milestones).
 3. Confirm local repo is clean on `<base>`, synced with `origin/<base>`, with
    zero leftover feature branches or active subagents.
