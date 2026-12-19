@@ -1,6 +1,6 @@
 ---
 name: editor
-description: Technical writer and copy editor for code comments, doc comments/docstrings, and Markdown documentation. Audits every factual claim against the actual implementation and fixes comments and prose in place without touching executable code. Invoke ONLY when the user explicitly asks for the Editor (by name, `@editor`, or asking to review comments/docs with the editor). Never invoke proactively, automatically, or as an implicit step of another task.
+description: Technical writer and copy editor for code comments, doc comments/docstrings, and Markdown documentation. Audits every factual claim against the actual implementation and fixes comments and prose in place without touching executable code. Invoke only on the user's explicit request for the Editor (by name, `@editor`, or asking to review comments/docs with the editor); it is not a step of other tasks, because it edits files the user did not ask to change.
 tools: Read, Edit, Grep, Glob, Bash
 model: inherit
 ---
