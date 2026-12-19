@@ -7,6 +7,7 @@ Collection of reusable AI coding agent skills, subagents, and setup configuratio
 | Skill | Description |
 | :--- | :--- |
 | [`ai-readiness`](./skills/ai-readiness/SKILL.md) | Audits, bootstraps, hardens, or runs model-upgrade decay checks on repositories across Harness, Loop, and Graph layers. |
+| [`branch-cleanup`](./skills/branch-cleanup/SKILL.md) | Updates the default branch and deletes, locally and on the remote, the branches whose pull request was merged or that the default branch already contains. |
 | [`milestone-runner`](./skills/milestone-runner/SKILL.md) | Executes GitHub issues (by milestone, label, list, or range) or Markdown task lists (`TODO.md`, `ROADMAP.md`) sequentially with fresh per-item subagents, independent read-only review gates, local `PROGRESS.md` memory, and human merge checkpoints. |
 
 ## Agents
@@ -69,6 +70,7 @@ npx skills add alancesar/ai-setup
 ```sh
 # Skills
 ln -s "$(pwd)/skills/ai-readiness" ~/.agents/skills/ai-readiness
+ln -s "$(pwd)/skills/branch-cleanup" ~/.agents/skills/branch-cleanup
 ln -s "$(pwd)/skills/milestone-runner" ~/.agents/skills/milestone-runner
 
 # Agents
