@@ -38,7 +38,7 @@ Every few weeks, go through review comments and reverts on the last ~50 merged P
 2. **Inventory.** Open `docs/agent-harness.md` and list `.agents/skills/`, `.agents/agents/`, `.agents/hooks/`, `.claude/settings.json`, and linter rules. For each item ask:
    - Which failure was it added for, and does that failure still happen on this model?
    - Is its dependency or tool still used? (Cross-check skills against `go.mod`, `package.json`, `pyproject.toml`, `Cargo.toml`.)
-   - Does a pinned model in a subagent (`model: haiku`) still beat `inherit` on cost without hurting quality? Keep `reviewer` on `inherit`.
+   - Does a pinned fast-tier model in a subagent (`model: haiku` or `model: flash`) still beat `inherit` on cost without hurting quality? Keep `reviewer` on `inherit`.
    - Is a `PostToolUse` hook still `< 3s` and quiet during multi-file refactors?
 3. **Remove one component at a time.** On a scratch branch, remove or relax a single rule, hook, or skill, and run its "how to test removal" procedure (or 2–3 representative tasks plus the regression evals). Removing several at once makes it impossible to tell which one mattered.
    - Same or better → delete it and its registry row.

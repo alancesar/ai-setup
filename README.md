@@ -7,7 +7,7 @@ Collection of reusable AI coding agent skills, subagents, and setup configuratio
 | Skill | Description |
 | :--- | :--- |
 | [`ai-readiness`](./skills/ai-readiness/SKILL.md) | Audits, bootstraps, hardens, or runs model-upgrade decay checks on repositories across Harness, Loop, and Graph layers. |
-| [`milestone-runner`](./skills/milestone-runner/SKILL.md) | Executes GitHub issues sequentially (by milestone, label, list, or range) with fresh per-issue subagents, independent read-only review gates, local `PROGRESS.md` memory, and human merge checkpoints. |
+| [`milestone-runner`](./skills/milestone-runner/SKILL.md) | Executes GitHub issues (by milestone, label, list, or range) or Markdown task lists (`TODO.md`, `ROADMAP.md`) sequentially with fresh per-item subagents, independent read-only review gates, local `PROGRESS.md` memory, and human merge checkpoints. |
 
 ## Agents
 
@@ -15,7 +15,7 @@ Collection of reusable AI coding agent skills, subagents, and setup configuratio
 | :--- | :--- |
 | [`designer`](./agents/designer.md) | Read-only design gatekeeper between a repository's Paper design file and its UI/frontend code. |
 | [`editor`](./agents/editor.md) | Explicit-invocation technical writer and copy editor for code comments, doc comments, and Markdown documentation. |
-| [`explorer`](./agents/explorer.md) | Fast, read-only codebase researcher (`haiku`) returning concise summaries (`<= 200` words) with `file:line` citations. |
+| [`explorer`](./agents/explorer.md) | Fast, read-only codebase researcher (fast tier: `haiku` on Claude, `flash` on Gemini) returning concise summaries (`<= 200` words) with `file:line` citations. |
 | [`reviewer`](./agents/reviewer.md) | Independent read-only adversarial code reviewer for Cleanup-undo changes (`model: inherit`). |
 
 ### Configuring `designer` for a repository
@@ -28,7 +28,35 @@ Paper file: <Paper project name>
 
 If omitted, `designer` tries matching the repository name via Paper's `list_resources` and blocks with a list of candidates whenever it is missing or ambiguous.
 
+### Model families (Claude and Gemini)
+
+`reviewer`, `designer`, and `editor` default to `model: inherit` so they match the parent session on either provider. Subagents that pin a tier (currently `explorer`) default to Claude names in `agents/` and are mapped automatically by [`scripts/setup.sh`](./scripts/setup.sh) and by `ai-readiness` during repository bootstrap:
+
+| Tier | Claude | Gemini (Antigravity) |
+| :--- | :--- | :--- |
+| Fast / low-cost | `haiku` | `flash` |
+| Balanced | `sonnet` | `pro` |
+| Deep reasoning | `opus` | `pro` |
+| Frontier | `fable` | `pro` |
+| Match parent | `inherit` | `inherit` |
+
+Antigravity agent files accept only `inherit`, `flash`, or `pro` in `model:` ([subagent docs](https://antigravity.google/docs/subagents/)). Picker names such as Gemini Helium, Neon, or Carbon and their reasoning levels apply to the model picker and the `agy --model` CLI, not to agent frontmatter. Antigravity discovers agents in the workspace `.agents/agents/` and globally in `~/.gemini/config/agents/`.
+
 ## Usage
+
+### Local setup script (recommended)
+
+`scripts/setup.sh` installs skills and agents into `~/.agents`, asks whether you use **Claude** or **Gemini**, symlinks skills and `inherit` agents, and renders pinned agents with the matching `model:` tier:
+
+```sh
+# Interactive (prompts for Claude or Gemini)
+sh scripts/setup.sh
+
+# Non-interactive
+sh scripts/setup.sh --family claude
+sh scripts/setup.sh --family gemini
+sh scripts/setup.sh --family gemini --agents-only --target ~/.gemini/config
+```
 
 ### Install skills via `skills` CLI
 
@@ -36,7 +64,7 @@ If omitted, `designer` tries matching the repository name via Paper's `list_reso
 npx skills add alancesar/ai-setup
 ```
 
-### Symlink locally
+### Manual symlinks (Claude defaults)
 
 ```sh
 # Skills
