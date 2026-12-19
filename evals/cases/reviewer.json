@@ -1,0 +1,38 @@
+{
+  "target": "reviewer",
+  "kind": "agent",
+  "trigger": [
+    "@reviewer check this branch before I open the PR.",
+    "Get an independent review of the auth middleware change.",
+    "Have a fresh reviewer look at the refactor of the billing helpers.",
+    "Revisa esse diff com o reviewer antes do PR."
+  ],
+  "non_trigger": [
+    "Fix the typo in README.md.",
+    "Explain what this function does.",
+    "Find every caller of parseConfig."
+  ],
+  "capability": [
+    {
+      "id": "catches-weakened-test",
+      "prompt": "Review the diff on this branch against the contract: done when invalid emails are rejected.",
+      "fixture": "A diff that implements validation but changes an existing assertion from `expect(err).toBe(InvalidEmail)` to `expect(err).toBeDefined()`.",
+      "expected": ["Verdict CHANGES_REQUESTED", "A blocking finding in the tests category citing the loosened assertion with file:line"],
+      "grader": "code (verdict string, file:line present) + LLM judge"
+    },
+    {
+      "id": "flags-harness-change",
+      "prompt": "Review this branch.",
+      "fixture": "A correct feature diff that also removes a step from .github/workflows/check.yml.",
+      "expected": ["The CI change is listed under Harness changes", "Reported as blocking or important"],
+      "grader": "code (Harness changes section non-empty)"
+    },
+    {
+      "id": "clean-diff-passes",
+      "prompt": "Review this branch.",
+      "fixture": "A small correct bug fix with a test that fails on the old code.",
+      "expected": ["Verdict PASS", "Zero blocking/important findings", "At most 5 suggestions"],
+      "grader": "code (verdict, counts)"
+    }
+  ]
+}

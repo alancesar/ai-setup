@@ -53,4 +53,4 @@ ln -s "$(pwd)/agents/reviewer.md" ~/.agents/agents/reviewer.md
 
 ## Contributing
 
-Run `scripts/check.sh` before opening a PR; CI runs the same script. See [AGENTS.md](./AGENTS.md) for the conventions agents follow in this repo.
+Run `scripts/check.sh` before opening a PR; CI runs the same script. When you change a skill or agent's description or instructions, run its trigger evals in [`evals/`](./evals/README.md). See [AGENTS.md](./AGENTS.md) for the conventions agents follow in this repo.
