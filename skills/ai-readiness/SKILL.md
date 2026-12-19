@@ -105,17 +105,25 @@ protected paths) with the user when making broad changes.
 ### Step 3 — Harness Hardening: Walls, Canonical Layout & Pruning
 - Add dual-encoded permission walls in `.claude/settings.json` using
   [resources/claude-settings-template.json](./resources/claude-settings-template.json):
-  - `permissions.deny`: secrets (`.env`), recursive deletion (`rm -rf`),
+  - `permissions.deny`: secrets (`.env*`), irreversible git/gh commands (`reset --hard`, `checkout --`, `clean`, `stash drop`, `restore`, `gh pr merge`), publish/deploy, recursive deletion (`rm -rf`),
     force-push (`git push --force` / `-f`), hand-editing generated specs.
   - `permissions.ask`: database migrations/patches, dependency manifests
     (`go.mod`, `package.json`, `pyproject.toml`, `Cargo.toml`), volume resets,
-    `git reset --hard`, direct DB CLI (`psql`).
+    direct DB CLI (`psql`).
 - Consolidate repo customizations canonically under `.agents/{skills,agents,hooks}`
   and create relative symlinks (`../../.agents/...`) in `.claude/{skills,agents,hooks}`.
 - Cross-check installed repo skills against actual dependency manifests and
   prune unused framework/library skills (and update any skill lockfile).
 - Record every active guardrail and its rationale in `agent-harness.md` using
   [resources/harness-registry-template.md](./resources/harness-registry-template.md).
+- For long-running, unattended, or cloud sessions, also use:
+  [resources/claude-settings-notes.md](./resources/claude-settings-notes.md) (which rule goes where, path syntax, text-matching limits),
+  [resources/user-settings-snippet.md](./resources/user-settings-snippet.md) (sandbox, home-folder denies, `autoMode`; handed to the human),
+  [resources/check-sh-template.md](./resources/check-sh-template.md),
+  [resources/stop-hook-template.md](./resources/stop-hook-template.md),
+  [resources/verify-skill-template.md](./resources/verify-skill-template.md) (acceptance tests first),
+  [resources/review-md-template.md](./resources/review-md-template.md), and
+  [resources/ci-codeowners-template.md](./resources/ci-codeowners-template.md).
 
 ### Step 4 — Graph: Right-Sized Gates & Independent Judge
 - Add an **Undo-Price Gate** table in `AGENTS.md`:
