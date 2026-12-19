@@ -180,7 +180,9 @@ Never discard valid partial work — kill the failed subagent and spawn a
 For every code, API, shared-helper, observability, or refactor item:
 - Spawn a read-only Reviewer subagent (`research` or read-only agent) with the
   Reviewer Brief in
-  [references/subagent-contracts.md](./references/subagent-contracts.md).
+  [references/subagent-contracts.md](./references/subagent-contracts.md), on the
+  strongest model tier (`opus` on Claude, `pro` on Gemini) regardless of the
+  implementer's model.
 - The Reviewer verifies each finding against the code before reporting it, and
   reports at most five suggestions. Act on blocking and important findings;
   list suggestions in the PR body instead of spending a round on them.
