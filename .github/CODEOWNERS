@@ -1,0 +1,7 @@
+# Files that decide whether a change "passes", plus scripts that run on users' machines.
+/.github/              @alancesar
+/.claude/              @alancesar
+/scripts/check.sh      @alancesar
+/skills/*/scripts/     @alancesar
+/AGENTS.md             @alancesar
+/CLAUDE.md             @alancesar

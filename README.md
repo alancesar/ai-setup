@@ -50,3 +50,7 @@ ln -s "$(pwd)/agents/explorer.md" ~/.agents/agents/explorer.md
 ln -s "$(pwd)/agents/reviewer.md" ~/.agents/agents/reviewer.md
 ```
 
+
+## Contributing
+
+Run `scripts/check.sh` before opening a PR; CI runs the same script. See [AGENTS.md](./AGENTS.md) for the conventions agents follow in this repo.
