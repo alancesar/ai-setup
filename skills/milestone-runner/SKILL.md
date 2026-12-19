@@ -12,7 +12,8 @@ description: >-
   a set of labeled/numbered/ranged issues one PR at a time, work through tasks
   in TODO.md or ROADMAP.md ("executar as tarefas do TODO.md", "rodar o
   ROADMAP.md"), or orchestrate sequential subagent-driven PRs with review and
-  merge confirmation between steps.
+  merge confirmation between steps. Also use when the user wants to keep
+  working without pausing at each PR (`--stack`, "empilhar PRs", stacked PRs).
 ---
 
 # Milestone Runner — Sequential Subagent & Gated-PR Execution
@@ -38,6 +39,12 @@ Resolve GitHub batches via [scripts/fetch-issues.sh](./scripts/fetch-issues.sh);
 | **Range / mixed** | `--issues "#2..#5"` or `--issues "2..5,8,10..12"` | Expand inclusive range; automatically skip PRs and missing numbers (report them); topological / ascending order |
 | **Markdown file** | `TODO.md` or `ROADMAP.md`, section "Phase 2" | Extractor subagent lists top-level checkboxes (or list items); preserve file order unless `Blocked by` / `Blocks` requires reordering. Read [references/markdown-file-mode.md](./references/markdown-file-mode.md) |
 
+**Options.** `--stack[=N]` keeps working while PRs await review: each item
+branches from the previous item's unmerged branch and opens its PR against it,
+up to `N` open PRs (default 3). Read
+[references/stack-mode.md](./references/stack-mode.md) before using it; it
+replaces the wait in steps 1, 4, and 5 of Phase 1.
+
 ---
 
 ## Core Invariants
@@ -47,7 +54,7 @@ Resolve GitHub batches via [scripts/fetch-issues.sh](./scripts/fetch-issues.sh);
    to address reviewer findings or user feedback on that same issue's PR.
 2. **Strictly sequential across merges**: Never start item `N+1` until the user
    confirms item `N`'s PR was merged and the local base branch is fast-forwarded
-   to `origin/<base>`.
+   to `origin/<base>`. Only `--stack` relaxes this (see Options).
 3. **Local commit before review**: On non-trivial / code changes, instruct the
    implementer to commit locally and **not push or open a PR** until the
    independent read-only reviewer returns `PASS`. (Pure docs / one-click-undo
