@@ -28,7 +28,7 @@ commits, and repository docs in the repository's language (default English).
 
 ## Supported Input Modes
 
-Resolve the target batch via [scripts/fetch-issues.sh](./scripts/fetch-issues.sh):
+Resolve GitHub batches via [scripts/fetch-issues.sh](./scripts/fetch-issues.sh); Markdown task files go to a cheap-tier extractor subagent:
 
 | Mode | Example selector | Ordering rule |
 |---|---|---|
@@ -36,7 +36,7 @@ Resolve the target batch via [scripts/fetch-issues.sh](./scripts/fetch-issues.sh
 | **Label(s)** | `--label bug` or `--label bug --label backend` | Open issues matching all labels; topological order; tie-break by number ascending |
 | **Explicit list** | `--issues "#2,#3,#5"` or `--issues 2,3,5` | Preserve user-specified order unless `Blocked by` / `Blocks` requires reordering (flag in Phase 0) |
 | **Range / mixed** | `--issues "#2..#5"` or `--issues "2..5,8,10..12"` | Expand inclusive range; automatically skip PRs and missing numbers (report them); topological / ascending order |
-| **Markdown file** | `--file TODO.md` or `ROADMAP.md --section "Phase 2"` | Parse top-level checkboxes (or plain list items); preserve file order unless `Blocked by` / `Blocks` requires reordering. Read [references/markdown-file-mode.md](./references/markdown-file-mode.md) |
+| **Markdown file** | `TODO.md` or `ROADMAP.md`, section "Phase 2" | Extractor subagent lists top-level checkboxes (or list items); preserve file order unless `Blocked by` / `Blocks` requires reordering. Read [references/markdown-file-mode.md](./references/markdown-file-mode.md) |
 
 ---
 
@@ -109,10 +109,10 @@ flowchart TD
 Do zero code edits during Phase 0.
 
 1. **Fetch target items and repo state**:
-   - Run `~/.agents/skills/milestone-runner/scripts/fetch-issues.sh <args>` to
-     collect source metadata (milestone or Markdown file), every selected item
-     (state, labels, body, `Blocked by` / `Blocks` links), skipped entries,
-     and current open PRs. For `--file` inputs, also follow
+   - GitHub inputs: run `~/.agents/skills/milestone-runner/scripts/fetch-issues.sh <args>`
+     to collect milestone metadata, every selected issue (state, labels, body,
+     `Blocked by` / `Blocks` links), skipped entries, and current open PRs.
+   - Markdown task files: follow
      [references/markdown-file-mode.md](./references/markdown-file-mode.md).
    - Run `git status --short && git branch --show-current` to detect any dirty
      working tree on the base branch.
