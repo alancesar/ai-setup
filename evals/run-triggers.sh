@@ -1,7 +1,10 @@
 #!/bin/sh
 # Trigger eval: does each prompt invoke (or not invoke) the target skill/agent?
-# Runs `claude -p` in plan mode inside an empty scratch git repo, so nothing in
-# this repository is touched. Costs real tokens: cap with --budget.
+# Runs `claude -p` in plan mode inside a scratch git repo, so nothing in this
+# repository is touched. The repo has a commit, an `origin` remote, TODO.md and
+# ROADMAP.md, and `gh` is a stub with canned issues, so the model finds what the
+# prompts talk about instead of stopping at an empty environment before it
+# considers the skill. Costs real tokens: cap with --budget.
 #
 # Usage: evals/run-triggers.sh <cases/target.json> [--k N] [--budget USD] [--model M]
 #   --k N        runs per prompt (default 1); a prompt passes only if all N pass (pass^k)
@@ -36,8 +39,35 @@ KIND=$(jq -r '.kind' "$CASES")
 OUT="${TMPDIR:-/tmp}/ai-setup-evals/$TARGET"
 mkdir -p "$OUT"
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/ai-setup-eval-repo.XXXXXX")
-trap 'rm -rf "$WORK"' EXIT
-git -C "$WORK" init -q
+BIN=$(mktemp -d "${TMPDIR:-/tmp}/ai-setup-eval-bin.XXXXXX")
+trap 'rm -rf "$WORK" "$BIN"' EXIT
+
+# Scratch repo: one commit, a remote, and the task files some prompts mention.
+git -C "$WORK" init -q -b main
+git -C "$WORK" remote add origin https://github.com/acme/api.git
+printf '# api\n\nA small HTTP API.\n' >"$WORK/README.md"
+printf '# TODO\n\n- [ ] Add rate limiting\n- [ ] Document the error format\n- [x] Set up CI\n' >"$WORK/TODO.md"
+printf '# Roadmap\n\n## Phase 1\n- [x] Skeleton\n\n## Phase 2\n- [ ] Auth middleware\n- [ ] Pagination\n' >"$WORK/ROADMAP.md"
+git -C "$WORK" add -A
+git -C "$WORK" -c user.name=eval -c user.email=eval@example.com commit -q -m "initial commit"
+
+# Stub `gh`: canned answers for the read-only calls a prompt would trigger, so
+# no network or login is needed. Anything else fails like an unreachable API.
+cat >"$BIN/gh" <<'STUB'
+#!/bin/sh
+issue() { printf '{"number":%s,"title":"Issue %s","state":"OPEN","body":"Details for issue %s.","labels":[{"name":"bug"}],"milestone":{"number":4,"title":"v1.0"},"url":"https://github.com/acme/api/issues/%s"}' "$1" "$1" "$1" "$1"; }
+case "$1 $2" in
+  "issue view") issue "$3"; echo ;;
+  "issue list") printf '['; issue 12; printf ','; issue 13; printf ','; issue 15; printf ']\n' ;;
+  "pr list") echo '[]' ;;
+  "pr view") printf '{"number":%s,"title":"PR %s","state":"OPEN","baseRefName":"main"}\n' "$3" "$3" ;;
+  "repo view") echo '{"nameWithOwner":"acme/api","defaultBranchRef":{"name":"main"}}' ;;
+  "auth status") echo 'Logged in to github.com' ;;
+  "api "*) echo '[{"number":4,"title":"v1.0","state":"open","open_issues":3,"closed_issues":0}]' ;;
+  *) echo "gh stub: unsupported: $*" >&2; exit 1 ;;
+esac
+STUB
+chmod +x "$BIN/gh"
 
 # invoked <transcript>: prints "yes" if the target skill/agent was invoked.
 invoked() {
@@ -57,7 +87,7 @@ run_set() { # run_set <jq array path> <expect yes|no>
     while [ "$i" -le "$K" ]; do
       log="$OUT/$(printf '%s' "$prompt" | cksum | cut -d' ' -f1)-$i.jsonl"
       # shellcheck disable=SC2086
-      (cd "$WORK" && claude -p "$prompt" --output-format stream-json --verbose \
+      (cd "$WORK" && PATH="$BIN:$PATH" claude -p "$prompt" --output-format stream-json --verbose \
         --permission-mode plan --max-budget-usd "$BUDGET" ${MODEL:+--model "$MODEL"} \
         </dev/null >"$log" 2>&1) || true
       if ! jq -e 'select(.type == "result") | .is_error == false' "$log" >/dev/null 2>&1; then
