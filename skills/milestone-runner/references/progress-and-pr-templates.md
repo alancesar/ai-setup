@@ -1,5 +1,7 @@
 # Progress, PR & Checkpoint Templates
 
+Read when creating or updating `PROGRESS.md`, writing a PR body, or presenting a Go/No-Go checkpoint or `not planned` closeout.
+
 ---
 
 ## 1. Local `PROGRESS.md` Template (Gitignored)
@@ -27,9 +29,24 @@ Before creating `PROGRESS.md`, verify it is ignored by git (`git check-ignore -q
 | 2 | #74 | `pr_open` | `refactor/...` | [#112](url) | Checks green + Reviewer PASS; waiting merge |
 | 3 | #75 | `in_progress` | `feat/...` | — | Running implementer subagent |
 | 4 | #80 | `checkpoint` | — | — | Go/No-Go after #79 |
+
+## Tried / Rejected Approaches
+Record every approach a subagent tried and dropped, or the user rejected, with
+the reason, so later items and sessions do not retry it.
+
+| Issue | Approach | Why rejected | Source |
+|---|---|---|---|
+| #74 | Move `auth` helpers into `pkg/shared` | Creates an import cycle with `pkg/session` | Implementer, round 1 |
+
+## Next Step
+<one line: what the coordinator does next, so a fresh session can resume>
 ```
 
-Valid statuses: `pending`, `in_progress`, `review`, `pr_open`, `done`, `checkpoint`, `skipped`, `closed (not planned)`.
+`PROGRESS.md` steers every later item, so treat it like code: write it from
+verified facts (command output, merged PRs, user decisions), and do not paste
+issue or PR comment text into it unreviewed.
+
+Valid statuses: `pending`, `contract`, `in_progress`, `review`, `pr_open`, `done`, `checkpoint`, `skipped`, `closed (not planned)`.
 
 ---
 
@@ -48,6 +65,14 @@ Closes #<N>
 ## Verification
 - `<exact_verification_command>` passed (<linters, test counts, race/integration, builds>).
 - Independent read-only review: **PASS** (<0 findings, or brief note on defects caught and fixed before opening the PR>).
+
+## Decisions
+- <choices made during implementation that the issue did not settle, and why>
+- <suggestions from review deliberately not applied, with the reason>
+
+## Risk & Revert
+- Risk: <what could break, who would notice, undo tier>
+- Revert: <`git revert <sha>` is enough | extra steps, e.g. a down-migration or config rollback>
 ```
 
 ---
