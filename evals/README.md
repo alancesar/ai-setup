@@ -19,7 +19,8 @@ evals/run-triggers.sh evals/cases/ai-readiness.json            # one run per pro
 evals/run-triggers.sh evals/cases/milestone-runner.json --k 3  # pass^3: all 3 runs must agree
 ```
 
-- It runs `claude -p` in **plan mode** in an empty scratch git repo, so nothing here is touched, and reads the transcript for a `Skill` (or `Agent`) call naming the target.
+- It runs `claude -p` in **plan mode** in a scratch git repo, so nothing here is touched, and reads the transcript for a `Skill` (or `Agent`) call naming the target.
+- The scratch repo has one commit, an `origin` remote, `TODO.md` and `ROADMAP.md`, and `gh` is a stub that answers `issue view|list`, `pr view|list`, `repo view`, `auth status` and `api` with canned data (issues 12, 13 and 15 in milestone 4). Without this the model checks the environment, finds nothing, and stops before it considers the skill, which made trigger results meaningless. Prompts that need other data get a clear "unsupported" error from the stub.
 - **It costs real tokens:** about $0.15–0.25 per prompt with the default model. `--budget` caps each run (default $0.30), and `--model` tests another model.
 - Output is one `PASS` / `FAIL` / `ERROR` line per prompt plus a `SUMMARY` line. An `ERROR` is a run that failed or hit the budget: an infrastructure problem, not a trigger result, so rerun it instead of counting it.
 - The skills and agents under test must be installed where Claude Code finds them (`~/.claude/skills`, `~/.claude/agents`, or via `npx skills add`), and the installed copy must be the version you want to test.
