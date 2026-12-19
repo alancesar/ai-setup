@@ -34,7 +34,7 @@ Every few weeks, go through review comments and reverts on the last ~50 merged P
 
 ## 2. Decay check (on model upgrades)
 
-1. **Baseline.** Run the regression evals for the repo's skills and agents on the new model, if they exist, and run `/doctor prompt-audit` on the instruction files. Without a baseline you cannot tell whether a removal helped.
+1. **Baseline.** Run the regression evals for the repo's skills and agents on the new model, if they exist (trigger prompts, non-trigger near misses, and capability cases; the `ai-setup` repo keeps its own under `evals/`), and run `/doctor prompt-audit` on the instruction files. Without a baseline you cannot tell whether a removal helped.
 2. **Inventory.** Open `docs/agent-harness.md` and list `.agents/skills/`, `.agents/agents/`, `.agents/hooks/`, `.claude/settings.json`, and linter rules. For each item ask:
    - Which failure was it added for, and does that failure still happen on this model?
    - Is its dependency or tool still used? (Cross-check skills against `go.mod`, `package.json`, `pyproject.toml`, `Cargo.toml`.)

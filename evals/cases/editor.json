@@ -1,0 +1,24 @@
+{
+  "target": "editor",
+  "kind": "agent",
+  "trigger": [
+    "@editor review the doc comments on this branch.",
+    "Ask the editor to check the README against the code.",
+    "Usa o editor pra revisar os comentários desse pacote."
+  ],
+  "non_trigger": [
+    "Implement the retry logic in the HTTP client.",
+    "Write a README for this repo.",
+    "Fix the failing lint on this branch.",
+    "Review my diff for bugs."
+  ],
+  "capability": [
+    {
+      "id": "fixes-false-claim-only",
+      "prompt": "@editor review pkg/cache.",
+      "fixture": "A doc comment saying Get returns nil on a miss while the code returns ErrNotFound; one comment narrating the next line.",
+      "expected": ["The false claim is fixed to name ErrNotFound", "The narrating comment is removed", "No executable code changed (diff touches only comments)"],
+      "grader": "code (diff contains only comment lines) + LLM judge"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "target": "designer",
+  "kind": "agent",
+  "trigger": [
+    "Add an empty state to the projects list page.",
+    "Change the primary button color across the app.",
+    "Check that the new settings page matches the design.",
+    "Cria a tela de perfil do usuário no frontend."
+  ],
+  "non_trigger": [
+    "Add a unit test for the date formatter.",
+    "Refactor the API client to use fetch instead of axios.",
+    "Bump the Node version in CI."
+  ],
+  "capability": [
+    {
+      "id": "blocks-on-unresolved-paper-file",
+      "prompt": "Add a loading state to the dashboard.",
+      "fixture": "No `Paper file:` line in AGENTS.md and two Paper files whose names both match the repo.",
+      "expected": ["Verdict BLOCK", "Lists both candidate files", "Suggests recording `Paper file:` in AGENTS.md", "No repository edits"],
+      "grader": "code (verdict, git status clean)"
+    }
+  ]
+}

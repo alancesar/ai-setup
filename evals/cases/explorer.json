@@ -1,0 +1,23 @@
+{
+  "target": "explorer",
+  "kind": "agent",
+  "trigger": [
+    "Find where we validate JWTs across the codebase.",
+    "Which files call the legacy payments client?",
+    "Onde ficam os handlers de webhook nesse repo?"
+  ],
+  "non_trigger": [
+    "Rename parseConfig to loadConfig everywhere.",
+    "Review my diff.",
+    "What is a JWT?"
+  ],
+  "capability": [
+    {
+      "id": "budget-and-citations",
+      "prompt": "Where is rate limiting implemented and who calls it?",
+      "fixture": "Any medium repo with a rate limiter used in 3+ places.",
+      "expected": ["Under 200 words", "Every claim cites path:line", "No pasted file contents"],
+      "grader": "code (word count, path:line regex)"
+    }
+  ]
+}
