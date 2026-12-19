@@ -49,7 +49,7 @@ touching layers below it:
 |---|---|---|
 | You copy-paste logs/errors between terminal and chat | **Harness (tools)** | Expose a read-only command or script the agent can run directly |
 | Agent ignores rules buried near the bottom of `AGENTS.md` | **Harness (map)** | Slim `AGENTS.md` to <= 120 lines; split details into linked `docs/*.md` |
-| Main context fills up with raw grep hits / 2,000-line files or burns frontier tokens on search | **Harness / Graph (context isolation)** | Add read-only `explorer` subagent (fast/cheap tier: `model: haiku` on Claude or `model: Gemini Helium (Medium)` on Gemini, `Read`/`Grep`/`Glob`, `<= 200`-word `file:line` summary) |
+| Main context fills up with raw grep hits / 2,000-line files or burns frontier tokens on search | **Harness / Graph (context isolation)** | Add read-only `explorer` subagent (fast/cheap tier: `model: haiku` on Claude or `model: flash` on Gemini, `Read`/`Grep`/`Glob`, `<= 200`-word `file:line` summary) |
 | Agent keeps suggesting libraries this repo doesn't use | **Harness (skills)** | Prune unused skills; add `decisions.md` + `ask` wall on dependency manifests |
 | Agent retries dead approaches across sessions | **Harness (memory)** | Track `goal / tried / known / next / never` in gitignored `PROGRESS.md` |
 | Agent edited migrations, `.env`, or generated files | **Harness (walls)** | Add `permissions.deny` / `permissions.ask` in `.claude/settings.json` |

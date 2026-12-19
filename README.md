@@ -15,7 +15,7 @@ Collection of reusable AI coding agent skills, subagents, and setup configuratio
 | :--- | :--- |
 | [`designer`](./agents/designer.md) | Read-only design gatekeeper between a repository's Paper design file and its UI/frontend code. |
 | [`editor`](./agents/editor.md) | Explicit-invocation technical writer and copy editor for code comments, doc comments, and Markdown documentation. |
-| [`explorer`](./agents/explorer.md) | Fast, read-only codebase researcher (fast tier: `haiku` on Claude, `Gemini Helium (Medium)` on Gemini) returning concise summaries (`<= 200` words) with `file:line` citations. |
+| [`explorer`](./agents/explorer.md) | Fast, read-only codebase researcher (fast tier: `haiku` on Claude, `flash` on Gemini) returning concise summaries (`<= 200` words) with `file:line` citations. |
 | [`reviewer`](./agents/reviewer.md) | Independent read-only adversarial code reviewer for Cleanup-undo changes (`model: inherit`). |
 
 ### Configuring `designer` for a repository
@@ -34,11 +34,13 @@ If omitted, `designer` tries matching the repository name via Paper's `list_reso
 
 | Tier | Claude | Gemini (Antigravity) |
 | :--- | :--- | :--- |
-| Fast / low-cost | `haiku` | `Gemini Helium (Medium)` |
-| Balanced | `sonnet` | `Gemini Neon (Medium)` |
-| Deep reasoning | `opus` | `Gemini Neon (High)` |
-| Frontier | `fable` | `Gemini Carbon (Medium)` |
+| Fast / low-cost | `haiku` | `flash` |
+| Balanced | `sonnet` | `pro` |
+| Deep reasoning | `opus` | `pro` |
+| Frontier | `fable` | `pro` |
 | Match parent | `inherit` | `inherit` |
+
+Antigravity agent files accept only `inherit`, `flash`, or `pro` in `model:` ([subagent docs](https://antigravity.google/docs/subagents/)). Picker names such as Gemini Helium, Neon, or Carbon and their reasoning levels apply to the model picker and the `agy --model` CLI, not to agent frontmatter. Antigravity discovers agents in the workspace `.agents/agents/` and globally in `~/.gemini/config/agents/`.
 
 ## Usage
 
@@ -53,7 +55,7 @@ sh scripts/setup.sh
 # Non-interactive
 sh scripts/setup.sh --family claude
 sh scripts/setup.sh --family gemini
-sh scripts/setup.sh --family gemini --agents-only
+sh scripts/setup.sh --family gemini --agents-only --target ~/.gemini/config
 ```
 
 ### Install skills via `skills` CLI

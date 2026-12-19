@@ -32,12 +32,15 @@ Options:
   --dry-run                 Show planned actions without modifying files
   -h, --help                Show this help
 
-Model tier mapping:
-  Fast / low-cost  haiku   -> Gemini Helium (Medium)
-  Balanced         sonnet  -> Gemini Neon (Medium)
-  Deep reasoning   opus    -> Gemini Neon (High)
-  Frontier         fable   -> Gemini Carbon (Medium)
+Model tier mapping (Antigravity agent files accept only inherit, flash, pro):
+  Fast / low-cost  haiku   -> flash
+  Balanced         sonnet  -> pro
+  Deep reasoning   opus    -> pro
+  Frontier         fable   -> pro
   Match parent     inherit -> inherit
+
+Antigravity reads global agents from ~/.gemini/config/agents, not
+~/.agents/agents: pass --target ~/.gemini/config --agents-only for them.
 EOF
 }
 
@@ -58,10 +61,10 @@ map_model() {
   # map_model <family> <canonical_model>
   case "$1:$2" in
     claude:*)       printf '%s\n' "$2" ;;
-    gemini:haiku)   printf '%s\n' "Gemini Helium (Medium)" ;;
-    gemini:sonnet)  printf '%s\n' "Gemini Neon (Medium)" ;;
-    gemini:opus)    printf '%s\n' "Gemini Neon (High)" ;;
-    gemini:fable)   printf '%s\n' "Gemini Carbon (Medium)" ;;
+    gemini:haiku)   printf '%s\n' "flash" ;;
+    gemini:sonnet)  printf '%s\n' "pro" ;;
+    gemini:opus)    printf '%s\n' "pro" ;;
+    gemini:fable)   printf '%s\n' "pro" ;;
     gemini:inherit) printf '%s\n' "inherit" ;;
     *)              printf '%s\n' "$2" ;;
   esac
@@ -96,7 +99,7 @@ prompt_family() {
   fi
   printf 'Select model family for pinned subagent tiers:\n' >&2
   printf '  1) claude  (haiku / sonnet / opus / fable)\n' >&2
-  printf '  2) gemini  (Gemini Helium (Medium) / Gemini Neon (Medium) / Gemini Neon (High) / Gemini Carbon (Medium))\n' >&2
+  printf '  2) gemini  (flash / pro / pro / pro)\n' >&2
   printf 'Choice [1/2]: ' >&2
   if ! IFS= read -r choice; then
     die "no model family selected"
