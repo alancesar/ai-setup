@@ -5,7 +5,7 @@ Read when the user asks to make a repository AI-ready, refactor `AGENTS.md`/`CLA
 ## How to work
 
 1. **Look first.** Run the audit ([mode-audit.md](./mode-audit.md)) and check `git status --short`. Do not mix your changes with uncommitted user work: ask whether to commit or set it aside first.
-2. **Ask** what you cannot find, one question at a time, each with your best guess: what cannot be undone here, risky paths, who reviews, whether a merge or comment can deploy, and the first task and its "done".
+2. **Ask** what you cannot find, one question at a time, each with your best guess: what cannot be undone here, risky paths, who reviews, whether a merge or comment can deploy, which model family the repo uses (**Claude** or **Gemini / Antigravity**) when installing pinned subagents, and the first task and its "done".
 3. **Fix on a new branch, riskiest gap first.** For each change, say in two sentences what it protects against, show the diff, and commit once approved. Prefer a small setup the user understands over a complete one.
 4. **Add deny rules last**, in one edit: they take effect immediately and block your own edits to the protected files.
 5. **Prove it** (see Verification below).
@@ -44,9 +44,19 @@ If something blocks you, say what and stop. Working around a block hides it from
 - An **undo-price gate** table in `AGENTS.md`: one-click undo → green check; cleanup undo → green check + separate-context review; no undo → human approval. The author does not choose the tier: risky paths go in CODEOWNERS.
 - A read-only reviewer ([../resources/reviewer-agent-template.md](../resources/reviewer-agent-template.md), `model: inherit`, no `Edit`/`Write`) for cleanup-undo diffs, with a short `REVIEW.md` ([../resources/review-md-template.md](../resources/review-md-template.md)). The author's context grades its own work leniently, and a weaker model than the implementer misses what the implementer got wrong.
 - Opt-in, only when earned (name the failure each one fixes):
-  - `explorer` ([../resources/explorer-agent-template.md](../resources/explorer-agent-template.md), `model: haiku`) when search output floods the main context. Summaries are not evidence: cleanup-undo sign-off still needs the diff and check output.
-  - `designer` ([../resources/designer-agent-template.md](../resources/designer-agent-template.md)) for UI repos designed in Paper; record `Paper file: <name>` in `AGENTS.md`.
-  - `editor` ([../resources/editor-agent-template.md](../resources/editor-agent-template.md), explicit invocation) for repos with substantial doc comments or Markdown docs.
+  - `explorer` ([../resources/explorer-agent-template.md](../resources/explorer-agent-template.md), fast tier: `model: haiku` on Claude or `model: Gemini Helium (Medium)` on Gemini) when search output floods the main context. Summaries are not evidence: cleanup-undo sign-off still needs the diff and check output.
+  - `designer` ([../resources/designer-agent-template.md](../resources/designer-agent-template.md), `model: inherit`) for UI repos designed in Paper; record `Paper file: <name>` in `AGENTS.md`.
+  - `editor` ([../resources/editor-agent-template.md](../resources/editor-agent-template.md), `model: inherit`, explicit invocation) for repos with substantial doc comments or Markdown docs.
+- **Model family selection for subagents.** Ask the user whether the repository runs on **Claude** or **Gemini (Antigravity)** before copying any subagent with a pinned tier into `.agents/agents/`. Keep `reviewer`, `designer`, and `editor` on `model: inherit` so they match the parent session; set `model:` on pinned subagents (such as `explorer`, or any repo-specific override) from this mapping:
+
+| Tier | Claude | Gemini (Antigravity) | Typical use |
+|---|---|---|---|
+| Fast / low-cost | `haiku` | `Gemini Helium (Medium)` | `explorer` (broad search, context isolation) |
+| Balanced | `sonnet` | `Gemini Neon (Medium)` | General pinned subagents |
+| Deep reasoning | `opus` | `Gemini Neon (High)` | High-stakes reasoning overrides (`Gemini Neon (XHigh)` for extra thinking) |
+| Frontier | `fable` | `Gemini Carbon (Medium)` | Frontier overrides |
+| Match parent | `inherit` | `inherit` | `reviewer`, `designer`, `editor` |
+
 - Keep a single loop plus `reviewer` as the default. A multi-agent graph built before one loop works multiplies its failures.
 
 ## Step 5 — Long-running and unattended sessions
