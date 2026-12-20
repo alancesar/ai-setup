@@ -83,35 +83,6 @@ replaces the wait in steps 1, 4, and 5 of Phase 1.
 
 ---
 
-## Workflow Overview
-
-```mermaid
-flowchart TD
-    P0["Phase 0: Intake & Upfront Alignment"]
-    P1A["Sync base branch & create feature branch"]
-    P1B0["Implementer Phase A: done contract"]
-    P1B["Implementer Phase B: implement (local commit)"]
-    P1C{"Needs independent review gate?"}
-    P1D["Spawn read-only Reviewer subagent"]
-    P1E["Push branch, open PR & WAIT for user"]
-    P1F{"User response"}
-    P1G["Pull merge, delete branch & kill finished subagents"]
-    P2["Phase 2: Closeout & Walkthrough"]
-
-    P0 --> P1A --> P1B0 -->|"approved"| P1B --> P1C
-    P1C -->|"No (docs/trivial)"| P1E
-    P1C -->|"Yes (code/refactor/API/UI)"| P1D
-    P1D -->|"CHANGES_REQUESTED (max 3)"| P1B
-    P1D -->|"PASS"| P1E
-    P1E --> P1F
-    P1F -->|"Changes requested on PR"| P1B
-    P1F -->|"Merged"| P1G
-    P1G -->|"More issues"| P1A
-    P1G -->|"Batch complete"| P2
-```
-
----
-
 ## Phase 0 — Pre-Flight Intake & Alignment
 
 Do zero code edits during Phase 0.
@@ -130,7 +101,8 @@ Do zero code edits during Phase 0.
    - Skip issues already `CLOSED` (note them in the intake summary).
    - Sort open issues topologically; flag dependency cycles or reordering.
    - Classify each issue's **undo tier** and required verification command
-     (fast unit/lint vs. full integration suite; UI design gate if visual).
+     (fast unit/lint vs. full integration suite) and whether it is **visual** (changes
+     the rendered UI), which adds the design gate.
    - Flag any high-blast-radius or speculative item for a **Go/No-Go
      checkpoint** (and potential multi-PR slicing) after its prerequisites land.
 3. **Align all upfront decisions in ONE batch** before starting item #1:
@@ -146,7 +118,7 @@ Do zero code edits during Phase 0.
 
 ## Phase 1 — Per-Item Execution Loop
 
-Repeat strictly one item at a time:
+Repeat strictly one item at a time (diagram: [references/workflow-diagram.md](./references/workflow-diagram.md)):
 
 ### 1. Sync Base & Create Branch
 ```bash
@@ -157,6 +129,12 @@ Delete the previous item's merged local branch (`git branch -d <prev-branch>`)
 and mark the current item `in_progress` in `PROGRESS.md`.
 
 ### 2. Dispatch Implementer Subagent
+**Visual items**: if a `designer` agent is installed, run its *before* brief first
+(section 5 of
+[references/subagent-contracts.md](./references/subagent-contracts.md)) and put its
+report in the implementer brief. `BLOCK` goes to the user. No agent installed: skip
+the gate and say so in the intake summary.
+
 Use the Implementer Brief in
 [references/subagent-contracts.md](./references/subagent-contracts.md), filled
 with the contract (`goal`, `constraints`, `non_goals`, `done_when`), the issue
@@ -178,14 +156,13 @@ Phase B commits locally and does not push or open the PR until the review gate
 passes (One-click-undo items may push after green checks). If the implementer
 reports a block, stop and bring it to the user rather than re-briefing around it.
 
-**Quota / Crash Recovery**: If a subagent stops mid-task (rate limit, timeout,
-crash), inspect `git status --short` and `git diff --stat` before retrying.
-Never discard valid partial work — kill the failed subagent and spawn a
-**Continuation Implementer** using the Continuation Brief in
+If an implementer stops mid-task (rate limit, timeout, crash), use the Continuation Brief in
 [references/subagent-contracts.md](./references/subagent-contracts.md).
 
 ### 3. Independent Read-Only Review Gate
 For every code, API, shared-helper, observability, or refactor item:
+- Visual items: run the designer's *after* brief on the commit first; its `code is wrong`
+  findings go to the implementer together with the Reviewer's.
 - Spawn a read-only Reviewer subagent (`research` or read-only agent) with the
   Reviewer Brief in
   [references/subagent-contracts.md](./references/subagent-contracts.md), on the
