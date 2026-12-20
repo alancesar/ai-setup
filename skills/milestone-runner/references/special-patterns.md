@@ -13,6 +13,9 @@ Before a high-blast-radius or speculative issue:
    - Defer (leave open).
 
 ## Multi-PR Slicing (High-Blast-Radius Issues)
+Slice when the Phase A commit plan estimates more than ~800 lines (without lockfiles and
+fixtures) or more than two independent concerns. Creating smaller issues up front is better still.
+
 Split large refactors into sequential sub-PRs (`N.1`, `N.2`, ..., `N.k`) using
 compatibility aliases / strangler wrappers so `<base>` stays green after every
 merge. Intermediate PRs reference `Part of #<N>`; only the final cleanup PR

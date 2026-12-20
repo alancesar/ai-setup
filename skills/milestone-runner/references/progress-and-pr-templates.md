@@ -64,6 +64,9 @@ Closes #<N>   # or: Source: <path>:<line> — <item title>
 - <concise bullet of what changed and why>
 - <key architectural / interface / config changes>
 
+## Commits
+- `<sha>` <what this commit does>
+
 ## Verification
 - `<exact_verification_command>` passed (<linters, test counts, race/integration, builds>).
 - Independent read-only review: **PASS** (<0 findings, or brief note on defects caught and fixed before opening the PR>).
