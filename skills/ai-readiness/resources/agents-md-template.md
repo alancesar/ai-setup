@@ -56,7 +56,7 @@ The author of a change does not pick its tier: risky paths are listed in `.githu
 - <Hidden dependency, e.g. "the API must be running for the web tests; `make dev` starts both">
 - <Authoritative source, e.g. "`openapi.yaml` is the contract; regenerate clients with `make gen`, never edit them by hand">
 - <Architectural boundary and the linter rule that enforces it>
-- Subagents: `@reviewer` (read-only) for Cleanup-undo diffs; <`@explorer`, `@designer` (`Paper file: <name>`), `@editor` — keep only those installed>.
+- Subagents: `@reviewer` (read-only) for Cleanup-undo diffs; <`@explorer`, `@designer` (`Paper file: <name> (<URL or fileId>)`), `@editor` — keep only those installed>.
 
 ## Commits and PRs
 

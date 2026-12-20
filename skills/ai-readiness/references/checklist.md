@@ -58,7 +58,7 @@ touching layers below it:
 | Agent burns tokens repeating the same failing edit | **Loop (exits)** | Require `EXPECTED vs SAW` feedback + stall exit (same error twice → stop) |
 | Agent passes tests by weakening/deleting a test | **Loop / Graph** | Dual-encode forbidden test deletion + read-only `.agents/agents/reviewer.md` |
 | Agent self-approves subtle bugs in shared/auth code | **Graph (L2 judge)** | Run independent read-only reviewer in a fresh context on Cleanup-undo diffs |
-| UI implementation drifts from Paper designs or invents loose tokens/styles | **Graph (design gate, opt-in)** | Add read-only-on-code `.agents/agents/designer.md` (`model: inherit`) and declare `Paper file: <name>` in `AGENTS.md` |
+| UI implementation drifts from Paper designs or invents loose tokens/styles | **Graph (design gate, opt-in)** | Add read-only-on-code `.agents/agents/designer.md` (`model: inherit`) and declare `Paper file: <name> (<URL or fileId>)` in `AGENTS.md` |
 | Code comments or Markdown docs go stale or contradict implementation | **Graph (doc audit, opt-in)** | Add explicit-invocation `.agents/agents/editor.md` (`@editor`) to audit claims against code and fix prose in place |
 | The same class of mistake recurs every week | **All three** | File the lesson in the owning layer (`references/mode-decay.md`), not prompt prose |
 

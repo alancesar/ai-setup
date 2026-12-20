@@ -21,13 +21,13 @@ Collection of reusable AI coding agent skills, subagents, and setup configuratio
 
 ### Configuring `designer` for a repository
 
-Add the Paper project name (or `fileId` / URL) to the target repository's `AGENTS.md` so `designer` resolves it automatically:
+Add the Paper file to the target repository's `AGENTS.md` so `designer` resolves it automatically. Include the file's URL (copied from the browser) or its `fileId`: with it, `designer` opens the file directly instead of searching the workspace by name on every run.
 
 ```markdown
-Paper file: <Paper project name>
+Paper file: <Paper project name> (<Paper file URL or fileId>)
 ```
 
-If omitted, `designer` tries matching the repository name via Paper's `list_resources` and blocks with a list of candidates whenever it is missing or ambiguous.
+A name alone still works, but `designer` then matches it through Paper's `list_resources` and reports the `fileId` to add. If the line is omitted, `designer` tries matching the repository name the same way and blocks with a list of candidates whenever it is missing or ambiguous.
 
 ### Model families (Claude and Gemini)
 
