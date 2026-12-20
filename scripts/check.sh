@@ -64,7 +64,7 @@ for f in $(tracked 'agents/*.md'); do
   name=$(basename "$f" .md)
   tpl="skills/ai-readiness/resources/${name}-agent-template.md"
   if [ ! -f "$tpl" ]; then err "no template for $f (expected $tpl)"; continue; fi
-  if cmp -s "$f" "$tpl"; then ok "$f == $tpl"; else err "$f and $tpl differ (copy the edited one over the other)"; fi
+  if cmp -s "$f" "$tpl"; then ok "$f == $tpl"; else err "$f and $tpl differ (agents/ is canonical: cp $f $tpl)"; fi
 done
 
 # 6. Relative Markdown links resolve (code fences and placeholders skipped).

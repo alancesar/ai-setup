@@ -8,9 +8,10 @@ Run `scripts/check.sh` before calling any change done (`--verbose` lists every p
 
 ## Things the code does not tell you
 
-- `agents/<name>.md` and `skills/ai-readiness/resources/<name>-agent-template.md` are deliberate copies: the skill ships its templates when installed on its own, so symlinks would break. Edit one, copy it over the other; `check.sh` fails when they differ.
+- `agents/<name>.md` and `skills/ai-readiness/resources/<name>-agent-template.md` are deliberate copies: the skill ships its templates when installed on its own, so symlinks would break. Edit `agents/<name>.md`, then copy it over the template (`cp agents/<name>.md skills/ai-readiness/resources/<name>-agent-template.md`); `check.sh` fails when they differ.
 - Scripts under `skills/*/scripts/` run on users' machines from `~/.agents/skills/...`. Keep them read-only (they must never modify the target repo), POSIX `sh` unless the file already uses Bash, and free of dependencies beyond `git`, `jq`, and `gh`.
 - `SKILL.md` loads in full whenever a skill triggers, so keep it lean and put mode-specific or rare detail in `references/` with a "read when…" line.
+- The reviewer checklist in `skills/milestone-runner/references/subagent-contracts.md` is a condensed fallback of `agents/reviewer.md`, used when no reviewer agent is installed. No check compares them, so update it when you change what the reviewer checks or reports.
 - A skill's `description` is its trigger. When you change it, keep both what it does and the user phrasings that should invoke it, and run `evals/run-triggers.sh evals/cases/<name>.json` (it costs tokens, so ask first) to check triggers and near misses.
 - `docs/` holds research notes that feed changes to skills and agents; it is input, not instructions.
 

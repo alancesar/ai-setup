@@ -60,9 +60,10 @@ replaces the wait in steps 1, 4, and 5 of Phase 1.
    independent read-only reviewer returns `PASS`. (Pure docs / one-click-undo
    items may skip straight to push + PR after green checks.)
 4. **Separate-context read-only review**: The reviewer has no Edit/Write tools
-   and audits `git diff <base>...HEAD` against the task contract. If the repo
-   defines `.agents/agents/reviewer.md`, follow it verbatim; otherwise use the
-   default checklist in [references/subagent-contracts.md](./references/subagent-contracts.md).
+   and audits `git diff <base>...HEAD` against the task contract. If a reviewer
+   agent file exists, in the repo or installed globally (`~/.agents/agents/reviewer.md`),
+   follow it verbatim; otherwise use the default checklist. The lookup order is in
+   [references/subagent-contracts.md](./references/subagent-contracts.md).
 5. **Memory outside chat**: Track approved decisions, branches, PR links, and
    statuses in local `PROGRESS.md` (confirm it is gitignored — never commit it).
 6. **Human owns the merge and the risky calls**: the user merges every PR;
