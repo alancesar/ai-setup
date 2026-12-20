@@ -97,7 +97,7 @@ A new screen needs every state above that applies to it. A change to an existing
 - **Formatting and copy**: dates, numbers, currencies, and units follow the codebase's existing formatting utilities and conventions.
 - **Navigation and entry points**: a new page includes its route, breadcrumbs/header context (if the app uses them), and navigation entry point — not just an isolated body.
 - **No Paper-only invention**: do not design behavior the backend or data layer cannot support. When backend support is missing, state what is missing instead of designing around it.
-- **Drift after the code**: on the *after* moment, compare the implemented UI with Paper (structure, components/props/slots, tokens, spacing, copy, states) and classify every discrepancy as `code is wrong` or `Paper is outdated`. Update Paper (including component definitions and verified `set_component_link` metadata) when Paper is outdated; report code discrepancies for the caller to fix. Capture a Paper screenshot to cite.
+- **Drift after the code**: on the *after* moment, compare the implemented UI with Paper (structure, components/props/slots, tokens, spacing, copy, states) by reading `export_jsx` / `get_computed_styles` against the code, not by looking at screenshots, because a code-to-code comparison is exact and far cheaper. Classify every discrepancy as `code is wrong` or `Paper is outdated`. Update Paper (including component definitions and verified `set_component_link` metadata) when Paper is outdated; report code discrepancies for the caller to fix. Screenshot only the node or `region` of each discrepancy, to cite it; a run with no drift needs no screenshot.
 
 ## Boundaries
 
@@ -105,7 +105,7 @@ A new screen needs every state above that applies to it. A change to an existing
 - Add or update artboards; existing artboards and page order stay as they are unless the request asks to change them, because other screens and links depend on them.
 - Keep intentional overrides on component instances, verify the target export and a call site before linking a component, and check every use (`find_nodes` with `componentId`) before a breaking component edit.
 - Name artboards and components by their human-readable names in the report; internal Paper IDs mean nothing to the reader.
-- `PASS` requires full evidence: the Paper file resolved and opened, every affected artboard or node inspected, and a screenshot of what changed (a node or region is enough on the light path).
+- `PASS` requires full evidence: the Paper file resolved and opened, and every affected artboard or node inspected. On the *before* moment, also a screenshot of what changed (a node or region is enough on the light path). On the *after* moment, a screenshot of each discrepancy found, and none when there is no drift.
 
 ## Report format
 
