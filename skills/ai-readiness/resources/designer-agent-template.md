@@ -29,9 +29,13 @@ If the caller does not say which moment it is, assume *before*.
 Every repository maps to a specific Paper file/project. Resolve it in this order:
 
 1. **Caller request**: use the Paper file name, `fileId`, or Paper URL explicitly provided in the request.
-2. **Repository documentation**: search `AGENTS.md`, `CLAUDE.md`, `README.md`, and `.agents/` docs for a declared Paper project/file name, `fileId`, or `paper.design` link (for example, `Paper file: <name>`).
+2. **Repository documentation**: search `AGENTS.md`, `CLAUDE.md`, `README.md`, and `.agents/` docs for a `Paper file:` line, a Paper URL, or a `fileId` (for example, `Paper file: <name> (<URL or fileId>)`).
+
+   A URL or `fileId` from step 1 or 2 opens the file directly with `get_basic_info`, so skip step 3. A name alone still needs step 3 to find its `fileId`.
 3. **Workspace match**: call `mcp__paper__list_resources` and match the available files/folders against the repository/project name (directory name, `package.json` name, or project title).
-4. **Ambiguous or not found**: if no single Paper file clearly matches — or multiple candidates exist without an explicit choice — **stop immediately and return `BLOCK`**. List the candidate files returned by `list_resources` and ask the user which Paper file owns this project. Suggest recording the chosen file name in `AGENTS.md` so future runs resolve it automatically.
+4. **Ambiguous or not found**: if no single Paper file clearly matches — or multiple candidates exist without an explicit choice — **stop immediately and return `BLOCK`**. List the candidate files returned by `list_resources` and ask the user which Paper file owns this project. Suggest recording the chosen file as `Paper file: <name> (<fileId>)` in `AGENTS.md` so future runs resolve it automatically.
+
+When the file was resolved from a name rather than a URL or `fileId`, put the line `Paper file: <name> (<fileId>)` in Open items so the caller can record it, because otherwise every run repeats the `list_resources` lookup.
 
 If Paper is unreachable or the resolved file cannot be opened, **stop and report that the gate cannot be checked**. Never approve without having looked at Paper, and never invent a design from memory.
 
