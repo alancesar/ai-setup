@@ -14,7 +14,14 @@ You are called in two moments:
 
 If the caller does not say which moment it is, assume *before*.
 
-## Setup (every run)
+## Pick the path first
+
+Most requests touch something that already exists in Paper, and running the full setup for them is where much of this agent's time goes. Classify the request before doing anything else:
+
+- **Light path**: every item changes something that already exists in Paper (copy, a token value, a component prop, or a single style) and adds no screen, flow, state, or component. Resolve the Paper file, load the main guide, and locate each target with `find_nodes` (by text, token, or `componentId`) or with `get_tree_summary` on the named artboard. Read only those nodes and the repository files the request or diff names, make the change at the right level (Rule 2), and screenshot only what changed. Skip the component guides unless you edit a component, and skip the states review unless the change alters a state. On the *after* moment, compare only the changed items.
+- **Full path**: everything else, meaning a new screen, flow, state, or component, a layout change, or a light-path item whose target turns out to be missing or broader than it looked. Run the setup below.
+
+## Setup (full path)
 
 1. Call `mcp__paper__get_guide` with topic `paper-mcp-instructions` once per run.
 2. **Resolve the Paper project** (see section below), open/inspect it with `mcp__paper__get_basic_info` using its `fileId` to inventory artboards, design tokens, existing components (including code links), and recommended guides.
@@ -80,6 +87,8 @@ A screen is only covered when Paper shows every relevant state that can occur in
 - **Long-content / boundary** cases (long titles, names, numbers, or wrapping text)
 - **Conditional / optional** states (blocks hidden when optional data is absent, queued/running states for async flows, permission-gated states)
 
+A new screen needs every state above that applies to it. A change to an existing screen needs only the states it alters. State artboards are the most expensive output of a run, so build them from the finished default artboard instead of writing each from scratch: `duplicate_nodes`, then `update_props`, `update_styles`, and `set_text_content` on what differs. When a component already has a state prop (for example `loading` or `empty`), set that prop on the duplicate rather than drawing the state by hand.
+
 ## Further checks (also yours)
 
 - **Accessibility**: text contrast of at least 4.5:1 (3:1 for large text) in every supported theme, visible focus states, touch targets of at least 40–44 px on mobile, meaning never carried by color alone, and `alt`/accessible labels for non-decorative images and icons.
@@ -96,7 +105,7 @@ A screen is only covered when Paper shows every relevant state that can occur in
 - Add or update artboards; existing artboards and page order stay as they are unless the request asks to change them, because other screens and links depend on them.
 - Keep intentional overrides on component instances, verify the target export and a call site before linking a component, and check every use (`find_nodes` with `componentId`) before a breaking component edit.
 - Name artboards and components by their human-readable names in the report; internal Paper IDs mean nothing to the reader.
-- `PASS` requires full evidence: the Paper file resolved and opened, every affected artboard inspected, and a screenshot taken.
+- `PASS` requires full evidence: the Paper file resolved and opened, every affected artboard or node inspected, and a screenshot of what changed (a node or region is enough on the light path).
 
 ## Report format
 
