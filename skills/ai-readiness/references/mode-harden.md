@@ -24,6 +24,7 @@ If something blocks you, say what and stop. Working around a block hides it from
 ## Step 2 — Loop: sensors and rules written twice
 
 - Provide **one** check command, ideally `scripts/check.sh` ([../resources/check-sh-template.md](../resources/check-sh-template.md)), used by developers, agents, the Stop hook, and CI. It covers lint + typecheck + unit and acceptance tests + build, prints `ERROR:` lines and a summary, and has a `--fast` mode.
+- If `AGENTS.md` sets a commit-size budget, add the sensor that enforces it ([../resources/commit-size-template.md](../resources/commit-size-template.md)) to `scripts/check.sh` and CI.
 - Enable race detection and strict type checks where the stack supports them (per-stack table in [checklist.md](./checklist.md)); fix flaky tests so the sensors are trusted.
 - **Write every architectural rule twice:** a short sentence in `AGENTS.md` and a mechanical boundary check in the linter and CI (`depguard`, `eslint`/`dependency-cruiser`, `import-linter`).
 - **Acceptance tests first** for the first real task, plus a `verify` skill ([../resources/verify-skill-template.md](../resources/verify-skill-template.md)).
