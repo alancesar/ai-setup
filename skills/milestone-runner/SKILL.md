@@ -195,8 +195,8 @@ For every code, API, shared-helper, observability, or refactor item:
   reports at most five suggestions. Act on blocking and important findings;
   list suggestions in the PR body instead of spending a round on them.
 - If **`CHANGES_REQUESTED`**: send the blocking/important findings back to the
-  **same** Implementer, have it fix, re-run verification, and update the local
-  commit. The **same** Reviewer then re-reviews only what changed since its last
+  **same** Implementer, have it fix, re-run verification, and add new
+  commits (no `--amend`, so the next round sees only what changed). The **same** Reviewer then re-reviews only what changed since its last
   round.
 - **Round cap**: aim for one review-fix round; **3** at most. If the same
   failure repeats twice (stall) or the cap is hit, stop and escalate with

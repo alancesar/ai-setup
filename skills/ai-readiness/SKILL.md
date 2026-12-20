@@ -54,6 +54,7 @@ Read a template only when the mode's steps call for it.
 | Project deny/ask rules | [claude-settings-template.json](./resources/claude-settings-template.json) + [claude-settings-notes.md](./resources/claude-settings-notes.md) |
 | Sandbox, home-folder denies, `autoMode` (for the human) | [user-settings-snippet.md](./resources/user-settings-snippet.md) |
 | One check command | [check-sh-template.md](./resources/check-sh-template.md) |
+| Commit-size sensor | [commit-size-template.md](./resources/commit-size-template.md) |
 | Stop hook | [stop-hook-template.md](./resources/stop-hook-template.md) |
 | Fast post-edit hook (opt-in) | [post-edit-hook-template.md](./resources/post-edit-hook-template.md) |
 | Acceptance tests + `verify` skill | [verify-skill-template.md](./resources/verify-skill-template.md) |
