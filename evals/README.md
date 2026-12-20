@@ -33,7 +33,7 @@ For each `capability` case:
 1. Build the fixture in a clean temporary repo (a fresh `git init` or a worktree with no unrelated history), with fake secrets only.
 2. Run the prompt in a new session and save the transcript.
 3. Grade the **outcome**, not the path: check the `expected` items with code where the `grader` says so (`git status`, file contents, exit codes, a transcript `grep`), and with a rubric otherwise.
-4. **Read the transcript.** A pass you have not inspected can hide a lucky path or a gamed check. Note tool calls, tokens, and errors along with the verdict.
+4. **Read the transcript.** A pass you have not inspected can hide a lucky path or a gamed check. Note tool calls, tokens, and errors along with the verdict: `evals/tool-calls.sh <transcript.jsonl> [name-prefix]` counts calls per tool and sums token use (for example, `mcp__paper__` for the `designer` cases that limit Paper calls).
 5. If a case fails on every run, suspect the case (ambiguous prompt, broken fixture) before the skill.
 
-Record the model, date, and results in the PR that changes the skill or agent.
+Record the model, date, and results in the PR that changes the skill or agent. For a change meant to cut cost, run the same case on the old and new version of the agent and record both `tool-calls.sh` summaries.

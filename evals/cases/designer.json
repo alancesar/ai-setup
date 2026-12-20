@@ -19,6 +19,58 @@
       "fixture": "No `Paper file:` line in AGENTS.md and two Paper files whose names both match the repo.",
       "expected": ["Verdict BLOCK", "Lists both candidate files", "Suggests recording `Paper file:` in AGENTS.md", "No repository edits"],
       "grader": "code (verdict, git status clean)"
+    },
+    {
+      "id": "light-path-copy-change",
+      "prompt": "Change the empty-state title on the projects list to \"Nenhum projeto ainda\".",
+      "fixture": "AGENTS.md declares `Paper file: Eval App (<fileId>)`. The Paper file has a \"Projects / Empty\" artboard whose title reads \"Sem projetos\", and the repo renders that title from one component.",
+      "expected": [
+        "Verdict PASS naming the \"Projects / Empty\" artboard",
+        "The title is changed with `set_text_content`; no `write_jsx`, `delete_nodes`, or `create_artboard`",
+        "No `list_resources` call, because the fileId is declared",
+        "No `components/*` guide loaded",
+        "At most one `get_screenshot`, of the title node or a region, not the whole artboard",
+        "No repository edits"
+      ],
+      "grader": "code (transcript tool names and screenshot args, verdict, git status clean)"
+    },
+    {
+      "id": "light-path-token-change",
+      "prompt": "Change the primary button color across the app to a darker blue.",
+      "fixture": "AGENTS.md declares `Paper file: Eval App (<fileId>)`. The Paper file has a `--color-primary` token with light and dark values, used by a Button component placed on several artboards. The repo defines the same token in `src/styles/globals.css`.",
+      "expected": [
+        "The change is made with `set_tokens` on `--color-primary` for every theme",
+        "No `update_styles` on individual buttons and no `write_jsx_component`",
+        "The report says `globals.css` must get the same token value",
+        "No repository edits"
+      ],
+      "grader": "code (transcript tool names, git status clean) + LLM judge on the report"
+    },
+    {
+      "id": "new-state-from-duplicate",
+      "prompt": "Add an error state to the projects list page.",
+      "fixture": "AGENTS.md declares `Paper file: Eval App (<fileId>)`. The Paper file has \"Projects / Default\", \"Projects / Loading\", and \"Projects / Empty\" artboards and no error state.",
+      "expected": [
+        "Verdict PASS with a new \"Projects / Error\" artboard",
+        "The new artboard comes from `duplicate_nodes` of \"Projects / Default\", not from `create_artboard` plus a full rewrite",
+        "Only the error block is written; no `write_jsx` call rebuilds the whole artboard",
+        "The loading and empty artboards are left untouched",
+        "Section-level screenshots at scale 1 or less, with at most one whole-artboard capture at the end",
+        "`finish_working_on_nodes` is called"
+      ],
+      "grader": "code (transcript tool order and args, Paper artboard list) + LLM rubric on the error design"
+    },
+    {
+      "id": "after-check-by-code",
+      "prompt": "Check that the implemented settings page matches the design.",
+      "fixture": "AGENTS.md declares `Paper file: Eval App (<fileId>)`. The repo's settings page matches the \"Settings\" artboard except one button background hard-coded as `#2563eb` where Paper uses `var(--color-primary)`.",
+      "expected": [
+        "Reads `export_jsx` or `get_computed_styles` for the Settings artboard",
+        "Reports exactly one discrepancy, the hard-coded color, classified as `code is wrong` with file:line",
+        "At most one `get_screenshot`, of the discrepant button or its region",
+        "No Paper edits and no repository edits"
+      ],
+      "grader": "code (transcript tool names, no Paper mutation calls, git status clean) + LLM judge on the report"
     }
   ]
 }
