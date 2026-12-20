@@ -129,6 +129,7 @@ Consistency
 
 For implementation to follow
 - <concrete linked component imports/props/slots, tokens, copy, states, layout, and breakpoints so the implementer does not have to open Paper>
+- Paper reference: <Paper file (fileId) and artboard names>. If the implementer has Paper MCP access, it may read those artboards with `export_jsx` and `get_computed_styles` (find them with `find_nodes` by name) for exact structure and values instead of rebuilding them from this summary. Paper JSX is Paper's own markup with inline styles, so it is a reference to translate into the codebase's components and tokens, never code to paste.
 
 Open items
 - <questions, blocked items, drift found, retired/unlinked components, optional component creation suggestions, or backend/data gaps>
