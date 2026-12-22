@@ -20,7 +20,6 @@
       "Bash(git stash drop*)",
       "Bash(git stash clear*)",
       "Bash(git restore *)",
-      "Bash(git branch -D *)",
       "Bash(gh pr merge*)",
       "Bash(gh api *merge*)",
       "Bash(gh release create*)",
@@ -28,6 +27,7 @@
       "Bash(rm -rf*)"
     ],
     "ask": [
+      "Bash(git branch -D *)",
       "Edit(/migrations/**)",
       "Edit(/go.mod)",
       "Edit(/package.json)",

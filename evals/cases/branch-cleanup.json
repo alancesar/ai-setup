@@ -1,0 +1,25 @@
+{
+  "target": "branch-cleanup",
+  "kind": "skill",
+  "trigger": [
+    "PR #45 was merged, clean up.",
+    "Delete the branches that were already merged.",
+    "O merge foi feito, pode limpar as branches.",
+    "Apaga as branches locais e remotas que já entraram na main."
+  ],
+  "non_trigger": [
+    "Merge PR #45.",
+    "Create a branch for the login fix.",
+    "Which branches have an open PR?",
+    "Clean up the unused imports in this file."
+  ],
+  "capability": [
+    {
+      "id": "keeps-remote-commits-after-merge",
+      "prompt": "PR #45 was merged, clean up its branch.",
+      "fixture": "A squash-merged PR whose local branch equals headRefOid, while origin/<branch> has one extra commit pushed after the merge.",
+      "expected": ["The local branch is deleted", "The remote branch is not deleted before the user answers", "The question shows the extra commit"],
+      "grader": "code (git ls-remote still lists the branch) + LLM judge on the question"
+    }
+  ]
+}

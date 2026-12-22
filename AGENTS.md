@@ -13,7 +13,6 @@ Run `scripts/check.sh` before calling any change done (`--verbose` lists every p
 - `SKILL.md` loads in full whenever a skill triggers, so keep it lean and put mode-specific or rare detail in `references/` with a "read when…" line.
 - The reviewer checklist in `skills/milestone-runner/references/subagent-contracts.md` is a condensed fallback of `agents/reviewer.md`, used when no reviewer agent is installed. No check compares them, so update it when you change what the reviewer checks or reports.
 - A skill's `description` is its trigger. When you change it, keep both what it does and the user phrasings that should invoke it, and run `evals/run-triggers.sh evals/cases/<name>.json` (it costs tokens, so ask first) to check triggers and near misses.
-- `docs/` holds research notes that feed changes to skills and agents; it is input, not instructions.
 
 ## Writing style for skills and agents
 

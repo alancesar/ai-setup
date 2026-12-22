@@ -14,7 +14,7 @@ Collection of reusable AI coding agent skills, subagents, and setup configuratio
 
 | Agent | Description |
 | :--- | :--- |
-| [`designer`](./agents/designer.md) | Read-only design gatekeeper between a repository's Paper design file and its UI/frontend code. |
+| [`designer`](./agents/designer.md) | Design gatekeeper between a repository's Paper design file and its UI/frontend code: edits the Paper file, never the code. |
 | [`editor`](./agents/editor.md) | Explicit-invocation technical writer and copy editor for code comments, doc comments, and Markdown documentation. |
 | [`explorer`](./agents/explorer.md) | Fast, read-only codebase researcher (fast tier: `haiku` on Claude, `flash` on Gemini) returning concise summaries (`<= 200` words) with `file:line` citations. |
 | [`reviewer`](./agents/reviewer.md) | Independent read-only adversarial code reviewer for Cleanup-undo changes (`model: inherit`, `effort: high`). |
@@ -59,6 +59,8 @@ sh scripts/setup.sh --family gemini
 sh scripts/setup.sh --family gemini --agents-only --target ~/.gemini/config
 ```
 
+For Claude, the script also links each skill and agent into `~/.claude/skills` and `~/.claude/agents` (or under `$CLAUDE_CONFIG_DIR`), because Claude Code does not read `~/.agents`. It never replaces something you already have there: it prints a `WARN` line, links the rest, and exits with an error so you notice. With `--skills-only`, pass `--family claude` to get these links; with `--target`, only that directory is written.
+
 ### Install skills via `skills` CLI
 
 ```sh
@@ -67,19 +69,15 @@ npx skills add alancesar/ai-setup
 
 ### Manual symlinks (Claude defaults)
 
+The skills call their scripts through `~/.agents/skills`, and Claude Code reads `~/.claude`, so link both:
+
 ```sh
-# Skills
-ln -s "$(pwd)/skills/ai-readiness" ~/.agents/skills/ai-readiness
-ln -s "$(pwd)/skills/branch-cleanup" ~/.agents/skills/branch-cleanup
-ln -s "$(pwd)/skills/milestone-runner" ~/.agents/skills/milestone-runner
-
-# Agents
-ln -s "$(pwd)/agents/designer.md" ~/.agents/agents/designer.md
-ln -s "$(pwd)/agents/editor.md" ~/.agents/agents/editor.md
-ln -s "$(pwd)/agents/explorer.md" ~/.agents/agents/explorer.md
-ln -s "$(pwd)/agents/reviewer.md" ~/.agents/agents/reviewer.md
+mkdir -p ~/.agents/skills ~/.agents/agents ~/.claude/skills ~/.claude/agents
+for d in ~/.agents ~/.claude; do
+  for s in ai-readiness branch-cleanup milestone-runner; do ln -s "$(pwd)/skills/$s" "$d/skills/$s"; done
+  for a in designer editor explorer reviewer; do ln -s "$(pwd)/agents/$a.md" "$d/agents/$a.md"; done
+done
 ```
-
 
 ## Contributing
 

@@ -126,7 +126,9 @@ git checkout <base> && git pull --ff-only origin <base>
 git checkout -b <type>/<short-slug>
 ```
 Delete the previous item's merged local branch (`git branch -d <prev-branch>`)
-and mark the current item `in_progress` in `PROGRESS.md`.
+and mark the current item `in_progress` in `PROGRESS.md`. After a squash or rebase
+merge `-d` refuses: use `git branch -D` only if the PR is `MERGED` and
+`git merge-base --is-ancestor <prev-branch> <PR headRefOid>` exits 0; otherwise ask.
 
 ### 2. Dispatch Implementer Subagent
 **Visual items**: if a `designer` agent is installed, run its *before* brief first
@@ -198,7 +200,7 @@ Once checks are green and Reviewer returns `PASS`:
   for this issue, push follow-up commit(s), re-verify checks (and re-run
   Reviewer if behavior changed), and re-report to the user.
 - **Merge confirmed**: verify `git checkout <base> && git pull --ff-only origin <base>`
-  pulls the merge, delete the merged local branch, kill the Implementer
+  pulls the merge, delete the merged local branch as in step 1, kill the Implementer
   subagent, mark `done` in `PROGRESS.md`, and advance to the next item.
 
 ---
