@@ -151,16 +151,38 @@ fi
 # Works for both `gh issue list` (state uppercase, labels array of objects) and
 # `gh api repos/.../issues/<n>` (state lowercase, html_url).
 NORMALIZE_JQ='
-def parse_refs($re):
-  [ ((.body // "") | split("\n")[] | select(test($re; "i")) | scan("#([0-9]+)") | .[0] | tonumber) ] | unique;
-{
+# Each reference belongs to the closest keyword before it on its line, or to a
+# keyword alone on a line ("## Blocked by") followed by a list. A negated
+# keyword ("not blocked by") claims the references after it for neither field.
+def parse_deps:
+  reduce ((.body // "") | split("\n")[]) as $line (
+    {section: "", blocked_by: [], blocks: []};
+    ($line
+      | gsub("(\\bnot|n.t|\\bno longer)\\s+(blocked\\s+by|blocks?)\\b"; "\u0003"; "i")
+      | gsub("\\bblocked\\s+by\\b"; "\u0001"; "i")
+      | gsub("\\bblocks\\b"; "\u0002"; "i")) as $marked
+    | if ($marked | test("^[\\s#>*_+-]*[\u0001\u0002][\\s:*_]*$")) then
+        .section = (if ($marked | contains("\u0001")) then "blocked_by" else "blocks" end)
+      elif ($line | test("^\\s*($|#[0-9]|[-*+]\\s|[0-9]+[.)]\\s)")) then .
+      else .section = "" end
+    | .field = .section
+    | reduce ($marked | scan("[\u0001-\u0003]|#[0-9]+")) as $tok (.;
+        if $tok == "\u0001" then .field = "blocked_by"
+        elif $tok == "\u0002" then .field = "blocks"
+        elif $tok == "\u0003" then .field = ""
+        elif .field == "" then .
+        else .[.field] += [$tok[1:] | tonumber] end)
+  )
+  | {blocked_by: (.blocked_by | unique), blocks: (.blocks | unique)};
+parse_deps as $deps
+| {
   number: .number,
   title: .title,
   state: ((.state // "") | ascii_upcase),
   labels: [(.labels // [])[] | .name],
   url: (.url // .html_url),
-  blocked_by: parse_refs("blocked[[:space:]]+by"),
-  blocks: parse_refs("(^|[^a-zA-Z])blocks([[:space:]:#]|$)"),
+  blocked_by: $deps.blocked_by,
+  blocks: $deps.blocks
 } + (if $brief then {} else { body: (.body // "") } end)
 '
 
