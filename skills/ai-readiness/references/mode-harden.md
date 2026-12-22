@@ -43,12 +43,12 @@ If something blocks you, say what and stop. Working around a block hides it from
 ## Step 4 — Graph: right-sized gates and an independent judge
 
 - An **undo-price gate** table in `AGENTS.md`: one-click undo → green check; cleanup undo → green check + separate-context review; no undo → human approval. The author does not choose the tier: risky paths go in CODEOWNERS.
-- A read-only reviewer ([../resources/reviewer-agent-template.md](../resources/reviewer-agent-template.md), `model: inherit`, no `Edit`/`Write`) for cleanup-undo diffs, with a short `REVIEW.md` ([../resources/review-md-template.md](../resources/review-md-template.md)). The author's context grades its own work leniently, and a weaker model than the implementer misses what the implementer got wrong.
+- A read-only reviewer ([../resources/reviewer-agent-template.md](../resources/reviewer-agent-template.md), `model: inherit`, `effort: high`, no `Edit`/`Write`) for cleanup-undo diffs, with a short `REVIEW.md` ([../resources/review-md-template.md](../resources/review-md-template.md)). The author's context grades its own work leniently, and a weaker model than the implementer misses what the implementer got wrong.
 - Opt-in, only when earned (name the failure each one fixes):
   - `explorer` ([../resources/explorer-agent-template.md](../resources/explorer-agent-template.md), fast tier: `model: haiku` on Claude or `model: flash` on Gemini) when search output floods the main context. Summaries are not evidence: cleanup-undo sign-off still needs the diff and check output.
   - `designer` ([../resources/designer-agent-template.md](../resources/designer-agent-template.md), `model: inherit`) for UI repos designed in Paper; record `Paper file: <name> (<URL or fileId>)` in `AGENTS.md`, because the URL or `fileId` spares the agent a workspace search on every run.
   - `editor` ([../resources/editor-agent-template.md](../resources/editor-agent-template.md), `model: inherit`, explicit invocation) for repos with substantial doc comments or Markdown docs.
-- **Model family selection for subagents.** Ask the user whether the repository runs on **Claude** or **Gemini (Antigravity)** before copying any subagent with a pinned tier into `.agents/agents/`. Keep `reviewer`, `designer`, and `editor` on `model: inherit` so they match the parent session; set `model:` on pinned subagents (such as `explorer`, or any repo-specific override) from this mapping:
+- **Model family selection for subagents.** Ask the user whether the repository runs on **Claude** or **Gemini (Antigravity)** before copying any subagent with a pinned tier into `.agents/agents/`. Keep `reviewer`, `designer`, and `editor` on `model: inherit` so they match the parent session; set `model:` on pinned subagents (such as `explorer`, or any repo-specific override) from this mapping. `effort:` is a Claude Code field (a subagent on another model than the session does not get the session's level): remove that line from agents copied for Gemini.
 
 | Tier | Claude | Gemini (Antigravity) | Typical use |
 |---|---|---|---|
@@ -77,7 +77,7 @@ Apply when the user runs sessions for hours, in the cloud, or in parallel. Each 
 | 7 | Stop hook | `on-stop.sh` with `exit 2` + stderr and a retry cap ([../resources/stop-hook-template.md](../resources/stop-hook-template.md)); hook, settings, `check.sh`, and acceptance tests are edit-denied |
 | 8 | CI | `check.sh` on every PR plus slow checks; CODEOWNERS for what decides "pass" and risky paths; branch rules that apply to admins ([../resources/ci-codeowners-template.md](../resources/ci-codeowners-template.md)) |
 | 9 | Review | A fresh-context reviewer on every PR plus `REVIEW.md` (failure meaning, file:line evidence, five nits at most) |
-| 10 | Parallel work | Subagents and threads do not load the repo's deny rules or hooks, so each brief states "done" and what is off limits, and CI catches the rest |
+| 10 | Parallel work | Each brief states "done" and what is off limits: subagents do not see the conversation, and while Claude Code applies the repo's deny rules and hooks to them, other clients may not. CI catches the rest |
 
 Run unattended or looping agents only in a sandbox, container, or cloud session; the tight perimeter is what justifies fewer approvals. Keep a human on merges, deploys, and production infrastructure.
 
