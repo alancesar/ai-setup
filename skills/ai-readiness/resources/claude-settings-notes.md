@@ -7,7 +7,7 @@ Read when copying the settings template into a repository or adjusting its rules
 Ask of every action: *if the agent gets this wrong once, can you take it back?*
 
 - **Can't be undone** (discarding uncommitted work, leaking a secret into the transcript, merging, publishing, deploying, deleting data) → `permissions.deny`. A deny rule is checked before auto mode's classifier, so it is a hard no.
-- **Needs a human decision but is sometimes right** (migrations, dependency manifests, direct DB access) → `permissions.ask`.
+- **Needs a human decision but is sometimes right** (migrations, dependency manifests, direct DB access, `git branch -D`, which is needed to clean up after a squash merge) → `permissions.ask`.
 - **Wrong code** → no rule. It can be reverted; leave it to the model, the checks, and review.
 
 ## Paths
