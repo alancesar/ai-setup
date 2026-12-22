@@ -63,7 +63,7 @@ replaces the wait in steps 1, 4, and 5 of Phase 1.
    and audits `git diff <base>...HEAD` against the task contract. If a reviewer
    agent file exists, in the repo or installed globally (`~/.agents/agents/reviewer.md`),
    follow it verbatim; otherwise use the default checklist. The lookup order is in
-   [references/subagent-contracts.md](./references/subagent-contracts.md).
+   [references/reviewer-brief.md](./references/reviewer-brief.md).
 5. **Memory outside chat**: Track approved decisions, branches, PR links, and
    statuses in local `PROGRESS.md` (confirm it is gitignored — never commit it).
 6. **Human owns the merge and the risky calls**: the user merges every PR;
@@ -132,13 +132,12 @@ merge `-d` refuses: use `git branch -D` only if the PR is `MERGED` and
 
 ### 2. Dispatch Implementer Subagent
 **Visual items**: if a `designer` agent is installed, run its *before* brief first
-(section 5 of
-[references/subagent-contracts.md](./references/subagent-contracts.md)) and put its
+([references/designer-briefs.md](./references/designer-briefs.md)) and put its
 report in the implementer brief. `BLOCK` goes to the user. No agent installed: skip
 the gate and say so in the intake summary.
 
 Use the Implementer Brief in
-[references/subagent-contracts.md](./references/subagent-contracts.md), filled
+[references/implementer-brief.md](./references/implementer-brief.md), filled
 with the contract (`goal`, `constraints`, `non_goals`, `done_when`), the issue
 text, the approved upfront decisions, the repo's guardrails and exact
 verification command, and (for refactors) the before/after test-count proof.
@@ -159,7 +158,7 @@ passes (One-click-undo items may push after green checks). If the implementer
 reports a block, stop and bring it to the user rather than re-briefing around it.
 
 If an implementer stops mid-task (rate limit, timeout, crash), use the Continuation Brief in
-[references/subagent-contracts.md](./references/subagent-contracts.md).
+[references/implementer-brief.md](./references/implementer-brief.md).
 
 ### 3. Independent Read-Only Review Gate
 For every code, API, shared-helper, observability, or refactor item:
@@ -167,7 +166,7 @@ For every code, API, shared-helper, observability, or refactor item:
   findings go to the implementer together with the Reviewer's.
 - Spawn a read-only Reviewer subagent (`research` or read-only agent) with the
   Reviewer Brief in
-  [references/subagent-contracts.md](./references/subagent-contracts.md), on the
+  [references/reviewer-brief.md](./references/reviewer-brief.md), on the
   `opus` tier on Claude or `pro` on Gemini, or on the session's
   model when that is stronger (`fable`), so it is never weaker than the implementer.
 - The Reviewer verifies each finding against the code before reporting it, and

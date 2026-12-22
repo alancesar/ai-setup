@@ -4,7 +4,7 @@ Read when the input batch comes from a local Markdown file (such as `TODO.md`, `
 
 ## Extracting the Queue (Phase 0)
 
-`fetch-issues.sh` covers GitHub only. Task files vary too much (checkboxes, plain lists, nested bullets, prose roadmaps) for a fixed parser, so dispatch the **Extractor Brief** in [subagent-contracts.md](./subagent-contracts.md) on the client's cheapest model tier: `haiku` on Claude, `flash` on Gemini (Antigravity). Extraction is reading and copying, which does not need a frontier model, and running it in a subagent keeps the whole file out of the coordinator's context.
+`fetch-issues.sh` covers GitHub only. Task files vary too much (checkboxes, plain lists, nested bullets, prose roadmaps) for a fixed parser, so dispatch the **Extractor Brief** in [extractor-brief.md](./extractor-brief.md) on the client's cheapest model tier: `haiku` on Claude, `flash` on Gemini (Antigravity). Extraction is reading and copying, which does not need a frontier model, and running it in a subagent keeps the whole file out of the coordinator's context.
 
 The extractor returns the queue as rows of the `PROGRESS.md` Execution Log plus a short list of skipped items. Before using it, check it, because a cheap model can drift on line numbers or paraphrase titles:
 
