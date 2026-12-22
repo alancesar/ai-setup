@@ -166,8 +166,8 @@ For every code, API, shared-helper, observability, or refactor item:
 - Spawn a read-only Reviewer subagent (`research` or read-only agent) with the
   Reviewer Brief in
   [references/subagent-contracts.md](./references/subagent-contracts.md), on the
-  strongest model tier (`opus` on Claude, `pro` on Gemini) regardless of the
-  implementer's model.
+  `opus` tier on Claude or `pro` on Gemini, or on the session's
+  model when that is stronger (`fable`), so it is never weaker than the implementer.
 - The Reviewer verifies each finding against the code before reporting it, and
   reports at most five suggestions. Act on blocking and important findings;
   list suggestions in the PR body instead of spending a round on them.

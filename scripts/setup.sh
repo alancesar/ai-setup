@@ -21,7 +21,8 @@ Usage: scripts/setup.sh [options]
 
 Install ai-setup skills and subagents into ~/.agents (or --target <dir>).
 Pinned subagent model tiers are mapped to the chosen model family; agents
-configured with `model: inherit` always stay on `inherit`.
+configured with `model: inherit` always stay on `inherit`. For gemini, the
+Claude Code-only `effort:` field is removed.
 
 Options:
   --family <claude|gemini>  Model family for pinned subagent tiers
@@ -83,12 +84,22 @@ extract_model() {
   ' "$1"
 }
 
+has_effort() {
+  awk '
+    NR == 1 && $0 == "---" { in_fm = 1; next }
+    in_fm && $0 == "---"   { exit }
+    in_fm && /^effort:/    { found = 1; exit }
+    END { exit !found }
+  ' "$1"
+}
+
 render_agent() {
-  # render_agent <src> <dest> <mapped_model>
+  # render_agent <src> <dest> <mapped_model>; also drops `effort:` (Claude only)
   awk -v new_model="$3" '
     NR == 1 && $0 == "---" { in_fm = 1; print; next }
     in_fm && $0 == "---"   { in_fm = 0; print; next }
     in_fm && /^model:[[:space:]]*/ { print "model: " new_model; next }
+    in_fm && /^effort:/ { next }
     { print }
   ' "$1" > "$2"
 }
@@ -198,7 +209,10 @@ if [ "$INSTALL_AGENTS" -eq 1 ]; then
     fi
     src_model=$(extract_model "$src")
     mapped=$(map_model "$FAMILY" "$src_model")
-    if [ "$mapped" = "$src_model" ]; then
+    render=0
+    if [ "$mapped" != "$src_model" ]; then render=1; fi
+    if [ "$FAMILY" = gemini ] && has_effort "$src"; then render=1; fi
+    if [ "$render" -eq 0 ]; then
       if [ "$DRY_RUN" -eq 1 ]; then
         printf '[dry-run] LINK: %s -> %s (model: %s)\n' "$dest" "$src" "${mapped:-unset}"
       else

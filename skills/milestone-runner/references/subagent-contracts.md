@@ -124,7 +124,7 @@ before stopping on a transient error. The approved done contract is below.
 
 ## 3. Reviewer Brief (separate context, read-only)
 
-Spawn with no `Edit`/`Write` tools, on the strongest model tier the client offers (`opus` on Claude, `pro` on Gemini), set explicitly in the spawn call so it overrides a reviewer agent file that says `inherit`. The reviewer grades the implementer's work, so it should not be the weaker of the two. Use the same brief to check a Phase A done contract (pass the contract instead of a commit) or a finished commit.
+Spawn with no `Edit`/`Write` tools, on a strong model tier: `opus` on Claude, `pro` on Gemini, set explicitly in the spawn call so it overrides a reviewer agent file that says `inherit`. When the session or the implementer runs on `fable`, pass `fable` instead, because `opus` would downgrade the review. The reviewer grades the implementer's work, so it should not be the weaker of the two. Use the same brief to check a Phase A done contract (pass the contract instead of a commit) or a finished commit.
 
 ```markdown
 You are **Reviewer**, an independent, skeptical senior reviewer for `<repo_path>`.

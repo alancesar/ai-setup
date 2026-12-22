@@ -17,7 +17,7 @@ Collection of reusable AI coding agent skills, subagents, and setup configuratio
 | [`designer`](./agents/designer.md) | Read-only design gatekeeper between a repository's Paper design file and its UI/frontend code. |
 | [`editor`](./agents/editor.md) | Explicit-invocation technical writer and copy editor for code comments, doc comments, and Markdown documentation. |
 | [`explorer`](./agents/explorer.md) | Fast, read-only codebase researcher (fast tier: `haiku` on Claude, `flash` on Gemini) returning concise summaries (`<= 200` words) with `file:line` citations. |
-| [`reviewer`](./agents/reviewer.md) | Independent read-only adversarial code reviewer for Cleanup-undo changes (`model: inherit`). |
+| [`reviewer`](./agents/reviewer.md) | Independent read-only adversarial code reviewer for Cleanup-undo changes (`model: inherit`, `effort: high`). |
 
 ### Configuring `designer` for a repository
 
@@ -47,7 +47,7 @@ Antigravity agent files accept only `inherit`, `flash`, or `pro` in `model:` ([s
 
 ### Local setup script (recommended)
 
-`scripts/setup.sh` installs skills and agents into `~/.agents`, asks whether you use **Claude** or **Gemini**, symlinks skills and `inherit` agents, and renders pinned agents with the matching `model:` tier:
+`scripts/setup.sh` installs skills and agents into `~/.agents`, asks whether you use **Claude** or **Gemini**, symlinks skills and the agents that need no change, and renders the others: pinned agents get the matching `model:` tier, and for Gemini the Claude-only `effort:` line is removed:
 
 ```sh
 # Interactive (prompts for Claude or Gemini)
