@@ -38,16 +38,16 @@ For each branch, look up its pull request with `gh pr list --head <branch> --sta
 
 Squash and rebase merges leave the branch outside `<default>`'s history, so the pull request's state is the main criterion, not `git branch --merged`.
 
-Before deleting a branch whose PR is `MERGED`, make sure it didn't get commits after the merge: compare `git rev-parse <branch>` with the PR's `headRefOid`. If they differ, move the branch to **ask**.
+The local branch and `origin/<branch>` can point to different commits, so check each one that exists before deleting it; checking only the local one would delete commits someone else pushed after the merge. A ref is safe to delete when it is contained in `<default>`, or when its PR is `MERGED` and it has no commits beyond the merged ones: `git merge-base --is-ancestor <ref> <headRefOid>` exits 0. If the command exits with anything else, including an error because `headRefOid` isn't available locally, move that ref to **ask**, even if the other one is safe.
 
 Without `gh` (or for a remote that isn't on GitHub), use only the ancestry check, and move every branch that isn't contained in `<default>` to **ask**.
 
 ## 4. Delete
 
 - **delete** branches:
-  - local: `git branch -d <branch>`. If `-d` refuses because of a squash or rebase merge, and the PR is `MERGED` with the same `headRefOid`, use `git branch -D <branch>`;
-  - remote, if it still exists: `git push origin --delete <branch>`.
-- **ask** branches: use AskUserQuestion with one item per branch, showing its last commit (`git log -1 --oneline <branch>`), the PR state and how many commits aren't in `<default>` (`git rev-list --count <default>..<branch>`). Recommend keeping it. Delete only what the user picks.
+  - local: `git branch -d <branch>`. If `-d` refuses because of a squash or rebase merge, and the local branch passed the check in step 3, use `git branch -D <branch>`;
+  - remote, if it still exists and `origin/<branch>` passed the check: `git push origin --delete <branch>`.
+- **ask** branches: use AskUserQuestion with one item per branch, showing for the ref in question (`<branch>` or `origin/<branch>`) its last commit (`git log -1 --oneline <ref>`), the PR state and how many commits aren't in `<default>` (`git rev-list --count <default>..<ref>`). Recommend keeping it. Delete only what the user picks.
 - Then run `git fetch --prune`.
 
 Don't delete branches in other repositories or forks, and don't close pull requests.
