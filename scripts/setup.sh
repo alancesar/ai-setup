@@ -9,7 +9,9 @@
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-TARGET="${HOME}/.agents"
+DEFAULT_TARGET="${HOME}/.agents"
+TARGET="$DEFAULT_TARGET"
+CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}"
 FAMILY=""
 INSTALL_SKILLS=1
 INSTALL_AGENTS=1
@@ -23,6 +25,10 @@ Install ai-setup skills and subagents into ~/.agents (or --target <dir>).
 Pinned subagent model tiers are mapped to the chosen model family; agents
 configured with `model: inherit` always stay on `inherit`. For gemini, the
 Claude Code-only `effort:` field is removed.
+
+With --family claude and the default target, each item is also linked into
+~/.claude (or $CLAUDE_CONFIG_DIR), because Claude Code does not read ~/.agents.
+Files and links there that do not come from this repo are kept and reported.
 
 Options:
   --family <claude|gemini>  Model family for pinned subagent tiers
@@ -104,6 +110,42 @@ render_agent() {
   ' "$1" > "$2"
 }
 
+# resolve <path>: physical path of an existing file or directory, links followed.
+resolve() {
+  p=$1
+  while [ -L "$p" ]; do
+    link=$(readlink "$p")
+    case "$link" in
+      /*) p=$link ;;
+      *)  p=$(dirname "$p")/$link ;;
+    esac
+  done
+  printf '%s/%s\n' "$(cd "$(dirname "$p")" && pwd -P)" "$(basename "$p")"
+}
+
+skipped=0
+link_claude() {
+  # link_claude <src> <skills|agents>: link one item where Claude Code reads it.
+  claude_dest="${CLAUDE_DIR}/$2/$(basename "$1")"
+  if [ -e "$claude_dest" ]; then
+    if [ "$(resolve "$claude_dest")" = "$(resolve "$1")" ]; then
+      printf 'OK: %s already points to %s\n' "$claude_dest" "$1"
+    else
+      printf 'WARN: kept existing %s; move it away and run again to link it\n' "$claude_dest" >&2
+      skipped=$((skipped + 1))
+    fi
+    return 0
+  fi
+  if [ "$DRY_RUN" -eq 1 ]; then
+    printf '[dry-run] LINK: %s -> %s\n' "$claude_dest" "$1"
+    return 0
+  fi
+  mkdir -p "${CLAUDE_DIR}/$2"
+  rm -f "$claude_dest" # only a broken link can be left here
+  ln -s "$1" "$claude_dest"
+  printf 'LINK: %s -> %s\n' "$claude_dest" "$1"
+}
+
 prompt_family() {
   if [ ! -t 0 ]; then
     die "non-interactive shell: pass --family claude or --family gemini"
@@ -173,6 +215,9 @@ if [ "$INSTALL_AGENTS" -eq 1 ] && [ -z "$FAMILY" ]; then
   prompt_family
 fi
 
+LINK_CLAUDE=0
+if [ "$FAMILY" = claude ] && [ "$TARGET" = "$DEFAULT_TARGET" ]; then LINK_CLAUDE=1; fi
+
 if [ "$INSTALL_SKILLS" -eq 1 ]; then
   skills_dir="${TARGET}/skills"
   if [ "$DRY_RUN" -eq 0 ]; then
@@ -192,6 +237,7 @@ if [ "$INSTALL_SKILLS" -eq 1 ]; then
       ln -s "$src" "$dest"
       printf 'LINK: %s -> %s\n' "$dest" "$src"
     fi
+    if [ "$LINK_CLAUDE" -eq 1 ]; then link_claude "$src" skills; fi
   done
 fi
 
@@ -230,5 +276,10 @@ if [ "$INSTALL_AGENTS" -eq 1 ]; then
         printf 'WRITE: %s (model: %s -> %s)\n' "$dest" "$src_model" "$mapped"
       fi
     fi
+    if [ "$LINK_CLAUDE" -eq 1 ]; then link_claude "$src" agents; fi
   done
+fi
+
+if [ "$skipped" -gt 0 ]; then
+  die "$skipped item(s) not linked into $CLAUDE_DIR (see WARN lines above); the rest is installed"
 fi
