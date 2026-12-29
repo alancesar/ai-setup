@@ -40,7 +40,7 @@ All modes use [references/checklist.md](./references/checklist.md) as the rubric
 sh ~/.agents/skills/ai-readiness/scripts/audit.sh <repo_root> [--json] [--gh]
 ```
 
-Run the script; do not read it. Its lines start with `OK:`, `WARN:`, or `ERROR:` and end with a summary line.
+The script only reads the repository, and its output is all the modes need. Its lines start with `OK:`, `WARN:`, or `ERROR:` and end with a summary line.
 
 ## Templates (`resources/`)
 
