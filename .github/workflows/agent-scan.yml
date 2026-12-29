@@ -1,0 +1,25 @@
+name: agent-scan
+
+on:
+  pull_request:
+    paths: ['skills/**', 'scripts/agent-scan.sh', '.github/workflows/agent-scan.yml']
+  push:
+    branches: [main]
+    paths: ['skills/**', 'scripts/agent-scan.sh', '.github/workflows/agent-scan.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: snyk agent-scan
+    runs-on: ubuntu-latest
+    # Forks do not receive secrets, so the scan would fail without a token.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Scan skills
+        run: sh scripts/agent-scan.sh
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
